@@ -1,0 +1,3638 @@
+{
+ "version": 5,
+ "updated_at": "2026-12-08",
+ "parts": [
+  {
+   "id": "OIL_ENGINE",
+   "group_ar": "زيوت",
+   "name_ar": "زيت المحرك",
+   "name_en": "Engine oil"
+  },
+  {
+   "id": "OIL_FILTER",
+   "group_ar": "فلاتر",
+   "name_ar": "فلتر الزيت",
+   "name_en": "Oil filter"
+  },
+  {
+   "id": "AIR_FILTER",
+   "group_ar": "فلاتر",
+   "name_ar": "فلتر الهوا",
+   "name_en": "Air filter"
+  },
+  {
+   "id": "AC_FILTER",
+   "group_ar": "فلاتر",
+   "name_ar": "فلتر التكييف",
+   "name_en": "AC filter"
+  },
+  {
+   "id": "FUEL_FILTER",
+   "group_ar": "فلاتر",
+   "name_ar": "فلتر البنزين",
+   "name_en": "Fuel filter"
+  },
+  {
+   "id": "SPARK_PLUGS",
+   "group_ar": "محرك",
+   "name_ar": "البوجيهات",
+   "name_en": "Spark plugs"
+  },
+  {
+   "id": "TIMING_BELT",
+   "group_ar": "محرك",
+   "name_ar": "سير الكاتينة",
+   "name_en": "Timing belt"
+  },
+  {
+   "id": "DRIVE_BELT",
+   "group_ar": "محرك",
+   "name_ar": "سير الدينامو",
+   "name_en": "Drive belt"
+  },
+  {
+   "id": "COOLANT",
+   "group_ar": "تبريد",
+   "name_ar": "مياه التبريد",
+   "name_en": "Coolant"
+  },
+  {
+   "id": "GEAR_OIL_AT",
+   "group_ar": "زيوت",
+   "name_ar": "زيت الفتيس الأوتوماتيك",
+   "name_en": "ATF"
+  },
+  {
+   "id": "GEAR_OIL_MT",
+   "group_ar": "زيوت",
+   "name_ar": "زيت الفتيس المانيوال",
+   "name_en": "MTF"
+  },
+  {
+   "id": "BRAKE_FLUID",
+   "group_ar": "زيوت",
+   "name_ar": "زيت الفرامل",
+   "name_en": "Brake fluid"
+  },
+  {
+   "id": "POWER_STEERING_FLUID",
+   "group_ar": "زيوت",
+   "name_ar": "زيت الدركسيون",
+   "name_en": "Power steering fluid"
+  },
+  {
+   "id": "BRAKE_PADS_FRONT",
+   "group_ar": "فرامل",
+   "name_ar": "تيل الفرامل أمامي",
+   "name_en": "Front brake pads"
+  },
+  {
+   "id": "BRAKE_PADS_REAR",
+   "group_ar": "فرامل",
+   "name_ar": "تيل الفرامل خلفي",
+   "name_en": "Rear brake pads"
+  },
+  {
+   "id": "BRAKE_DISCS",
+   "group_ar": "فرامل",
+   "name_ar": "الطنابير",
+   "name_en": "Brake discs"
+  },
+  {
+   "id": "BATTERY",
+   "group_ar": "أخرى",
+   "name_ar": "البطارية",
+   "name_en": "Battery"
+  },
+  {
+   "id": "TIRES",
+   "group_ar": "إطارات",
+   "name_ar": "الكاوتش",
+   "name_en": "Tires"
+  },
+  {
+   "id": "SHOCK_ABSORBERS",
+   "group_ar": "تعليق",
+   "name_ar": "المساعدين",
+   "name_en": "Shock absorbers"
+  },
+  {
+   "id": "WIPER_BLADES",
+   "group_ar": "أخرى",
+   "name_ar": "المساحات",
+   "name_en": "Wiper blades"
+  },
+  {
+   "id": "WATER_PUMP",
+   "group_ar": "تبريد",
+   "name_ar": "طلمبة المياه",
+   "name_en": "Water pump"
+  }
+ ],
+ "cars": [
+  {
+   "id": "NISSAN-SUNNY-2014-1500",
+   "brand_en": "Nissan",
+   "brand_ar": "نيسان",
+   "model_en": "Sunny",
+   "model_ar": "صني",
+   "year_from": 2014,
+   "year_to": 2022,
+   "engine_cc": 1500,
+   "engine_code": "HR15DE",
+   "transmission": "CVT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "brand_en": "Hyundai",
+   "brand_ar": "هيونداي",
+   "model_en": "Elantra AD",
+   "model_ar": "النترا AD",
+   "year_from": 2016,
+   "year_to": 2020,
+   "engine_cc": 1600,
+   "engine_code": "G4FG",
+   "transmission": "AT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "CHEVROLET-OPTRA-2014-1500",
+   "brand_en": "Chevrolet",
+   "brand_ar": "شيفروليه",
+   "model_en": "Optra",
+   "model_ar": "أوبترا",
+   "year_from": 2014,
+   "year_to": 2020,
+   "engine_cc": 1500,
+   "engine_code": "L2B",
+   "transmission": "AT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "MG-ZS-2019-1500",
+   "brand_en": "MG",
+   "brand_ar": "إم جي",
+   "model_en": "ZS",
+   "model_ar": "زد إس",
+   "year_from": 2019,
+   "year_to": 2024,
+   "engine_cc": 1500,
+   "engine_code": "15S4C",
+   "transmission": "AT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "KIA-SPORTAGE-2017-1600",
+   "brand_en": "Kia",
+   "brand_ar": "كيا",
+   "model_en": "Sportage",
+   "model_ar": "سبورتاج",
+   "year_from": 2017,
+   "year_to": 2021,
+   "engine_cc": 1600,
+   "engine_code": "G4FD",
+   "transmission": "AT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "TOYOTA-COROLLA-2020-1600",
+   "brand_en": "Toyota",
+   "brand_ar": "تويوتا",
+   "model_en": "Corolla",
+   "model_ar": "كورولا",
+   "year_from": 2020,
+   "year_to": 2025,
+   "engine_cc": 1600,
+   "engine_code": "1ZR-FE",
+   "transmission": "CVT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "HYUNDAI-TUCSON-2016-1600T",
+   "brand_en": "Hyundai",
+   "brand_ar": "هيونداي",
+   "model_en": "Tucson",
+   "model_ar": "توسان",
+   "year_from": 2016,
+   "year_to": 2020,
+   "engine_cc": 1600,
+   "engine_code": "G4FJ",
+   "transmission": "DCT",
+   "market": "EG",
+   "notes_ar": "1.6 تربو"
+  },
+  {
+   "id": "SOUEAST-S05-2025-1500T",
+   "brand_en": "Soueast",
+   "brand_ar": "ساوايست",
+   "model_en": "S05",
+   "model_ar": "إس 05",
+   "year_from": 2025,
+   "year_to": 2026,
+   "engine_cc": 1500,
+   "engine_code": "4A95TD",
+   "transmission": "DCT",
+   "market": "EG",
+   "notes_ar": "مواصفات تقديرية — موديل جديد"
+  },
+  {
+   "id": "CHERY-ARRIZO5-2019-1500",
+   "brand_en": "Chery",
+   "brand_ar": "شيري",
+   "model_en": "Arrizo 5",
+   "model_ar": "أريزو 5",
+   "year_from": 2019,
+   "year_to": 2024,
+   "engine_cc": 1500,
+   "engine_code": "SQRE4G15C",
+   "transmission": "CVT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "MG-5-2020-1500",
+   "brand_en": "MG",
+   "brand_ar": "إم جي",
+   "model_en": "5",
+   "model_ar": "5",
+   "year_from": 2020,
+   "year_to": 2024,
+   "engine_cc": 1500,
+   "engine_code": "15S4C",
+   "transmission": "CVT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "MITSUBISHI-LANCER-2008-1600",
+   "brand_en": "Mitsubishi",
+   "brand_ar": "ميتسوبيشي",
+   "model_en": "Lancer",
+   "model_ar": "لانسر",
+   "year_from": 2008,
+   "year_to": 2017,
+   "engine_cc": 1600,
+   "engine_code": "4A92",
+   "transmission": "CVT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "SKODA-OCTAVIA-2020-1400T",
+   "brand_en": "Skoda",
+   "brand_ar": "سكودا",
+   "model_en": "Octavia",
+   "model_ar": "أوكتافيا",
+   "year_from": 2020,
+   "year_to": 2024,
+   "engine_cc": 1400,
+   "engine_code": "CZEA",
+   "transmission": "DSG",
+   "market": "EG",
+   "notes_ar": "1.4 تربو"
+  },
+  {
+   "id": "RENAULT-LOGAN-2015-1600",
+   "brand_en": "Renault",
+   "brand_ar": "رينو",
+   "model_en": "Logan",
+   "model_ar": "لوجان",
+   "year_from": 2015,
+   "year_to": 2022,
+   "engine_cc": 1600,
+   "engine_code": "K7M",
+   "transmission": "MT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "KIA-CERATO-2019-1600",
+   "brand_en": "Kia",
+   "brand_ar": "كيا",
+   "model_en": "Cerato",
+   "model_ar": "سيراتو",
+   "year_from": 2019,
+   "year_to": 2024,
+   "engine_cc": 1600,
+   "engine_code": "G4FG",
+   "transmission": "AT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "CHEVROLET-LANOS-2005-1500",
+   "brand_en": "Chevrolet",
+   "brand_ar": "شيفروليه",
+   "model_en": "Lanos",
+   "model_ar": "لانوس",
+   "year_from": 2005,
+   "year_to": 2015,
+   "engine_cc": 1500,
+   "engine_code": "A15SMS",
+   "transmission": "MT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "HYUNDAI-VERNA-2010-1600",
+   "brand_en": "Hyundai",
+   "brand_ar": "هيونداي",
+   "model_en": "Verna",
+   "model_ar": "فيرنا",
+   "year_from": 2010,
+   "year_to": 2018,
+   "engine_cc": 1600,
+   "engine_code": "G4FC",
+   "transmission": "AT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "CHERY-TIGGO4-2019-1500",
+   "brand_en": "Chery",
+   "brand_ar": "شيري",
+   "model_en": "Tiggo 4",
+   "model_ar": "تيجو 4",
+   "year_from": 2019,
+   "year_to": 2024,
+   "engine_cc": 1500,
+   "engine_code": "SQRE4G15C",
+   "transmission": "CVT",
+   "market": "EG",
+   "notes_ar": ""
+  },
+  {
+   "id": "NISSAN-MAGNITE-2025-1000T",
+   "brand_en": "Nissan",
+   "brand_ar": "نيسان",
+   "model_en": "Magnite",
+   "model_ar": "ماجنايت",
+   "year_from": 2025,
+   "year_to": 2026,
+   "engine_cc": 1000,
+   "engine_code": "HRA0",
+   "transmission": "CVT",
+   "market": "EG",
+   "notes_ar": "مواصفات تقديرية — موديل جديد"
+  },
+  {
+   "id": "JETOUR-X2-2025-1500T",
+   "brand_en": "Jetour",
+   "brand_ar": "جيتور",
+   "model_en": "X2",
+   "model_ar": "إكس 2",
+   "year_from": 2025,
+   "year_to": 2026,
+   "engine_cc": 1500,
+   "engine_code": "SQRE4T15C",
+   "transmission": "DCT",
+   "market": "EG",
+   "notes_ar": "مواصفات تقديرية — موديل جديد"
+  },
+  {
+   "id": "BYD-F3-2007-1500",
+   "brand_en": "BYD",
+   "brand_ar": "بي واي دي",
+   "model_en": "F3",
+   "model_ar": "إف 3",
+   "year_from": 2007,
+   "year_to": 2018,
+   "engine_cc": 1500,
+   "engine_code": "BYD473QE",
+   "transmission": "MT",
+   "market": "EG",
+   "notes_ar": ""
+  }
+ ],
+ "plans": [
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "COOLANT",
+   "notes_ar": "أول غيار 160 ألف ثم كل 120 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 120000,
+   "interval_months": 60,
+   "first_at_km": 160000
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس CVT نوع NS-3",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "NISSAN-SUNNY-2014-1500",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه طويلة العمر",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس أوتوماتيك ATF SP-IV",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "HYUNDAI-ELANTRA-AD-2016-1600",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "بلاتينيوم",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه تبريد",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس أوتوماتيك Dexron VI",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "POWER_STEERING_FLUID",
+   "notes_ar": "زيت دركسيون هيدروليك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "CHEVROLET-OPTRA-2014-1500",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "بلاتينيوم",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه طويلة العمر",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس أوتوماتيك ATF",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "MG-ZS-2019-1500",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه طويلة العمر",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس أوتوماتيك ATF SP-IV",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "KIA-SPORTAGE-2017-1600",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 0W-20",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "COOLANT",
+   "notes_ar": "أول غيار 160 ألف ثم كل 80 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 60,
+   "first_at_km": 160000
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس CVT نوع FE",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "TOYOTA-COROLLA-2020-1600",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم تربو",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه طويلة العمر",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس DCT",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "HYUNDAI-TUCSON-2016-1600T",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم تربو",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه تبريد",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس DCT",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "SOUEAST-S05-2025-1500T",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر بنزين خارجي",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "بوجيهات عادية",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه تبريد",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس CVT",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "CHERY-ARRIZO5-2019-1500",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "بلاتينيوم",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه طويلة العمر",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس CVT",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "MG-5-2020-1500",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه تبريد",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس CVT نوع J4",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "MITSUBISHI-LANCER-2008-1600",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم تربو",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "TIMING_BELT",
+   "notes_ar": "سير كاتينة — 60,000 كم (قرار المستخدم)",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه طويلة العمر G13",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس DSG",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "SKODA-OCTAVIA-2020-1400T",
+   "part_id": "WATER_PUMP",
+   "notes_ar": "طلمبة مياه — 60,000 كم مع السير (قرار المستخدم)",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 40000,
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت 5W-40",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "بوجيهات عادية",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 30000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "TIMING_BELT",
+   "notes_ar": "سير كاتينة — 60,000 كم (قرار المستخدم)",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه تبريد",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "GEAR_OIL_MT",
+   "notes_ar": "زيت فتيس مانيوال",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "RENAULT-LOGAN-2015-1600",
+   "part_id": "WATER_PUMP",
+   "notes_ar": "طلمبة مياه — 60,000 كم مع السير (قرار المستخدم)",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه طويلة العمر",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس أوتوماتيك ATF SP-IV",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "KIA-CERATO-2019-1600",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت معدني 10W-40",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 5000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 5000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر بنزين خارجي",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "بوجيهات عادية",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 30000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "TIMING_BELT",
+   "notes_ar": "سير كاتينة — 60,000 كم (قرار المستخدم)",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه تبريد",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "GEAR_OIL_MT",
+   "notes_ar": "زيت فتيس مانيوال",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHEVROLET-LANOS-2005-1500",
+   "part_id": "WATER_PUMP",
+   "notes_ar": "طلمبة مياه — 60,000 كم مع السير (قرار المستخدم)",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه طويلة العمر",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس أوتوماتيك ATF SP-III",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "HYUNDAI-VERNA-2010-1600",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر بنزين خارجي",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "بوجيهات عادية",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه تبريد",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس CVT",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "CHERY-TIGGO4-2019-1500",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم تربو",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه طويلة العمر",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس CVT",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "NISSAN-MAGNITE-2025-1000T",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي 5W-30",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر داخل التانك",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 36
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "إيريديوم تربو",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 80000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه تبريد",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "زيت فتيس DCT",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "JETOUR-X2-2025-1500T",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت معدني 10W-40",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 5000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل غيار زيت",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 5000,
+   "interval_months": 6
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "AIR_FILTER",
+   "notes_ar": "فلتر الهوا",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "AC_FILTER",
+   "notes_ar": "فلتر التكييف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 15000,
+   "interval_months": 12
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "فلتر بنزين خارجي",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "بوجيهات عادية",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 30000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "TIMING_BELT",
+   "notes_ar": "سير كاتينة — 60,000 كم (قرار المستخدم)",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "سير المجموعة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "COOLANT",
+   "notes_ar": "مياه تبريد",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "GEAR_OIL_MT",
+   "notes_ar": "زيت فتيس مانيوال",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "فحص كل صيانة",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "BATTERY",
+   "notes_ar": "عمر افتراضي 2-3 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 36,
+   "check_every_km": 10000
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "TIRES",
+   "notes_ar": "حسب الحالة — أقصى 5 سنوات",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 60
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "فحص كل 20 ألف",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "car_id": "BYD-F3-2007-1500",
+   "part_id": "WATER_PUMP",
+   "notes_ar": "طلمبة مياه — 60,000 كم مع السير (قرار المستخدم)",
+   "source_id": "SRC-EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  }
+ ],
+ "generic": [
+  {
+   "part_id": "OIL_ENGINE",
+   "notes_ar": "زيت تخليقي — الشائع في مصر 10,000 كم أو 6 شهور",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "part_id": "OIL_FILTER",
+   "notes_ar": "مع كل تغيير زيت",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 10000,
+   "interval_months": 6
+  },
+  {
+   "part_id": "AIR_FILTER",
+   "notes_ar": "أو مع كل تغيير زيت تاني",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "part_id": "AC_FILTER",
+   "notes_ar": "أو كل سنة لو الجو مترب",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 20000,
+   "interval_months": 12
+  },
+  {
+   "part_id": "FUEL_FILTER",
+   "notes_ar": "",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "part_id": "SPARK_PLUGS",
+   "notes_ar": "عادي؛ الإيريديوم 60,000",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 36
+  },
+  {
+   "part_id": "TIMING_BELT",
+   "notes_ar": "لو العربية بسير كاتينة؛ كتير من الموديلات الحديثة جنزير",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  },
+  {
+   "part_id": "DRIVE_BELT",
+   "notes_ar": "",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "part_id": "COOLANT",
+   "notes_ar": "",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "part_id": "GEAR_OIL_AT",
+   "notes_ar": "",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "part_id": "GEAR_OIL_MT",
+   "notes_ar": "",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "part_id": "BRAKE_FLUID",
+   "notes_ar": "",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 40000,
+   "interval_months": 24
+  },
+  {
+   "part_id": "POWER_STEERING_FLUID",
+   "notes_ar": "",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 60000,
+   "interval_months": 48
+  },
+  {
+   "part_id": "BRAKE_PADS_FRONT",
+   "notes_ar": "حسب التآكل — يتفحص كل 10,000 كم",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "check_every_km": 10000
+  },
+  {
+   "part_id": "BRAKE_PADS_REAR",
+   "notes_ar": "حسب التآكل — يتفحص كل 15,000 كم",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "check_every_km": 15000
+  },
+  {
+   "part_id": "BRAKE_DISCS",
+   "notes_ar": "حسب التآكل",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "check_every_km": 20000
+  },
+  {
+   "part_id": "BATTERY",
+   "notes_ar": "3–4 سنين حسب الاستخدام",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_months": 36
+  },
+  {
+   "part_id": "TIRES",
+   "notes_ar": "أو 5 سنين أيهما أقرب",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 50000,
+   "interval_months": 48
+  },
+  {
+   "part_id": "SHOCK_ABSORBERS",
+   "notes_ar": "حسب الفحص",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "check_every_km": 40000
+  },
+  {
+   "part_id": "WIPER_BLADES",
+   "notes_ar": "",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_months": 12
+  },
+  {
+   "part_id": "WATER_PUMP",
+   "notes_ar": "غالبًا مع سير الكاتينة",
+   "source_id": "EST",
+   "confidence": "estimated",
+   "interval_km": 100000,
+   "interval_months": 60
+  }
+ ],
+ "sources": [
+  {
+   "id": "EST",
+   "title": "قيم شائعة في السوق المصري — تقديرية",
+   "type": "estimate",
+   "url": ""
+  },
+  {
+   "id": "SRC-EST",
+   "title": "تقدير Muse/ChatGPT للسوق المصري — محتاج تأكيد من كتالوج المصنّع",
+   "type": "estimate",
+   "url": ""
+  }
+ ]
+}
