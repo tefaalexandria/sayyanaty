@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- تنبيهات دقيقة؛ لو المستخدم رافضها التطبيق بيرجع لتنبيه عادي بيصحّي الجهاز من Doze -->
@@ -7,6 +8,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- فحص التحديثات من GitHub Releases (قراءة tag_name بس). مفيش تحميل ولا تثبيت تلقائي. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- مفيش إعلانات في التطبيق، فمش محتاجين معرّف الإعلانات بتاع جوجل. الإحصائيات شغالة من غيره. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 
     <application
         android:allowBackup="true"
