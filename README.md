@@ -19,4 +19,15 @@
 
 ## الإصدار
 
-1.0.0 (versionCode 100)
+1.2.0 (versionCode 120)
+
+## التحميل
+
+- أحدث نسخة (1.2.0): https://github.com/tefaalexandria/sayyanaty/releases/latest
+- كل الإصدارات: https://github.com/tefaalexandria/sayyanaty/releases
+
+كل إصدار فيه ملف الـAPK الجاهز للتركيب وملف مضغوط للسورس.
+
+## السورس
+
+الشجرة كاملة هنا في الريبو: كود Kotlin في `app/src/main/java/com/sayyanaty/app/` (`data/` و`ui/` و`notify/`)، والموارد في `app/src/main/res/`، وملف الكتالوج `app/src/main/assets/catalog.json`، والاختبارات في `app/src/test/`.
