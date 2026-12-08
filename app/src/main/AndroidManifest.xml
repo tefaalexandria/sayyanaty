@@ -5,6 +5,8 @@
     <!-- تنبيهات دقيقة؛ لو المستخدم رافضها التطبيق بيرجع لتنبيه عادي بيصحّي الجهاز من Doze -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- فحص التحديثات من GitHub Releases (قراءة tag_name بس). مفيش تحميل ولا تثبيت تلقائي. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"

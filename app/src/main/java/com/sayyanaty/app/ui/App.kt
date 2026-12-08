@@ -2,6 +2,9 @@ package com.sayyanaty.app.ui
 
 import android.app.Application
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import com.sayyanaty.app.update.Update
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -102,12 +105,55 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var lastPartName: String by mutableStateOf("")
     // مفيش رسالة متخزنة: كل رسالة بتظهر كـToast لحظة حدوثها وخلاص، فمش بتنط لشاشة تانية.
 
+    /** النسخة الأحدث اللي على جيت هاب (لو فيه)، وبتظهر للمستخدم رسالة تحديث. */
+    var updateTag: String? by mutableStateOf(null)
+        private set
+    private var updateChecked = false
+
+    fun appVersionName(): String = try {
+        val app = getApplication<Application>()
+        app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: ""
+    } catch (e: Throwable) {
+        ""
+    }
+
+    /**
+     * فحص التحديث من GitHub Releases في الخلفية.
+     * التلقائي بيسكت خالص لو مفيش شبكة أو مفيش جديد؛ اليدوي (manual) بيقول النتيجة.
+     * مفيش تحميل ولا تثبيت تلقائي — الزرار بيفتح صفحة الريلز في المتصفح.
+     */
+    fun checkUpdate(manual: Boolean = false) {
+        if (!manual && updateChecked) return
+        updateChecked = true
+        val current = appVersionName()
+        Thread {
+            val tag = Update.fetchLatestTag()
+            val newer = Update.newerThanCurrent(current, tag)
+            Handler(Looper.getMainLooper()).post {
+                if (newer != null) updateTag = newer
+                if (manual) say(
+                    when {
+                        newer != null -> "فيه نسخة جديدة $newer"
+                        tag == null -> "مش قادر أوصل للشبكة، جرّب تاني بعدين"
+                        else -> "إنت على آخر نسخة ($current)"
+                    }
+                )
+            }
+        }.apply { isDaemon = true }.start()
+    }
+
+    fun dismissUpdate() {
+        updateTag = null
+    }
+
     /** كل كتابة في القاعدة بتزوّد الرقم ده، والشاشات بتقرأ بيه فبتبني نفسها من جديد. */
     init {
         // العربيات اللي اتضافت قبل 1.1.0 مش هنسألها عن اختيار القطع تاني.
         for (c in repo.cars()) {
             if (repo.meta("parts_ok_${c.id}") == null) repo.setMeta("parts_ok_${c.id}", "1")
         }
+        // فحص التحديثات في الخلفية عند فتح التطبيق؛ لو مفيش شبكة بيسكت خالص.
+        checkUpdate(false)
     }
 
     var dbRev: Int by mutableStateOf(0)
@@ -685,6 +731,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 @Composable
 fun AppRoot(vm: AppViewModel) {
     BackHandler(enabled = vm.screen != Screen.GARAGE) { vm.back() }
+    val updateCtx = androidx.compose.ui.platform.LocalContext.current
+    vm.updateTag?.let { tag ->
+        AlertDialog(
+            onDismissRequest = { vm.dismissUpdate() },
+            title = { Text("فيه نسخة جديدة $tag") },
+            text = { Text("النسخة اللي عندك قديمة. تقدر تنزّل الجديدة من صفحة التحديثات في المتصفح.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.dismissUpdate()
+                    if (!openUrl(updateCtx, Update.RELEASES)) vm.say("مفيش متصفح على الجهاز")
+                }) { Text("تحميل") }
+            },
+            dismissButton = {
+                TextButton(onClick = { vm.dismissUpdate() }) { Text("لاحقًا") }
+            }
+        )
+    }
     when (vm.screen) {
         Screen.GARAGE -> GarageScreen(vm)
         Screen.CAR -> CarScreen(vm)
@@ -1694,6 +1757,14 @@ object Contact {
     const val PHONE_INTL = "+201270180195"
 }
 
+/** بيفتح لينك برّه التطبيق؛ بيرجع false لو مفيش تطبيق يفتحه. */
+internal fun openUrl(ctx: android.content.Context, url: String): Boolean = try {
+    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+    true
+} catch (e: Throwable) {
+    false
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(vm: AppViewModel) {
@@ -1777,6 +1848,8 @@ fun AboutScreen(vm: AppViewModel) {
             Text("الإصدار", fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Spacer(Modifier.height(6.dp))
             Text("$versionName ($versionCode)", fontSize = 14.sp)
+            Spacer(Modifier.height(10.dp))
+            PrimaryButton("ابحث عن تحديث") { vm.checkUpdate(manual = true) }
             Spacer(Modifier.height(16.dp))
             Text(
                 "فترات الصيانة تقديرية.",
