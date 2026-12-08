@@ -39,7 +39,9 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val vm: AppViewModel = viewModel()
-            if (intent?.getBooleanExtra("odometer", false) == true) vm.requestOdometer()
+            if (intent?.getBooleanExtra("odometer", false) == true) {
+                vm.requestOdometer(intent?.getLongExtra("carId", 0L) ?: 0L)
+            }
             SayyanatyTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Surface(

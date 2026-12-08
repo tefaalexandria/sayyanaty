@@ -169,6 +169,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         )
         refresh()
         open(id)
+        com.sayyanaty.app.notify.Reminders.scheduleOdometer(getApplication(), id)
     }
 
     fun addCustomCar(brandAr: String, modelAr: String, odometer: Int): Boolean {
@@ -198,6 +199,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         refresh()
         open(id)
+        com.sayyanaty.app.notify.Reminders.scheduleOdometer(getApplication(), id)
         return true
     }
 
@@ -242,6 +244,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun deleteCar(id: Long) {
+        com.sayyanaty.app.notify.Reminders.cancelOdometer(getApplication(), id)
         repo.deleteCar(id)
         refresh()
         screen = Screen.GARAGE
@@ -250,8 +253,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setOdometer(id: Long, km: Int) {
         repo.setOdometer(id, km)
         refresh()
-        // العداد اتغير: بنعيد ضبط الفحص اليومي عشان التنبيه يتحسب على القراءة الجديدة.
+        // العداد اتغير: بنعيد ضبط الفحص اليومي وتذكير العداد عشان يتحسب على القراءة الجديدة.
         com.sayyanaty.app.notify.Reminders.schedule(getApplication())
+        com.sayyanaty.app.notify.Reminders.scheduleOdometer(getApplication(), id)
     }
 
     fun recordService(car: Car, partId: String, odometer: Int, date: String, costPiastres: Long, notes: String): Boolean {
@@ -276,7 +280,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 fail("حفظ الصيانة", IllegalStateException("القاعدة ما حفظتش الصف (id=$id)"))
                 false
             } else {
-                if (odometer > car.odometer) repo.setOdometer(car.id, odometer)
+                if (odometer > car.odometer) {
+                    repo.setOdometer(car.id, odometer)
+                    com.sayyanaty.app.notify.Reminders.scheduleOdometer(getApplication(), car.id)
+                }
                 refresh()
                 say("اتحفظت الصيانة: ${Due.num(saved.odometer)} كم بتاريخ ${saved.date}")
                 true
@@ -290,7 +297,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var odoRequest by mutableStateOf(false)
         private set
 
-    fun requestOdometer() {
+    /** العربية اللي التنبيه جاي عليها (0 = مش محدد). */
+    var odoRequestCarId by mutableStateOf(0L)
+        private set
+
+    fun requestOdometer(carId: Long = 0L) {
+        odoRequestCarId = carId
         odoRequest = true
     }
 
@@ -300,12 +312,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return v
     }
 
-    fun odoReminderValue(): Int = repo.meta("odo_value")?.toIntOrNull() ?: 1
-    fun odoReminderUnit(): String = repo.meta("odo_unit") ?: "months"
+    /** تذكير العداد لكل عربية: (يوم الأسبوع، الساعة، المدة بالأيام). الافتراضي جمعة 12 الظهر. */
+    fun odoSettings(carId: Long): Triple<Int, Int, Int> {
+        val ctx = getApplication<Application>()
+        return Triple(
+            com.sayyanaty.app.notify.Reminders.odoWeekday(ctx, carId),
+            com.sayyanaty.app.notify.Reminders.odoHour(ctx, carId),
+            com.sayyanaty.app.notify.Reminders.odoDays(ctx, carId)
+        )
+    }
 
-    fun setOdoReminder(value: Int, unit: String) {
-        repo.setMeta("odo_value", value.toString())
-        repo.setMeta("odo_unit", unit)
+    fun odoSettingsText(carId: Long): String {
+        val (wd, hour, days) = odoSettings(carId)
+        return "كل ${com.sayyanaty.app.notify.OdoSchedule.periodText(days)} — " +
+            "${com.sayyanaty.app.notify.OdoSchedule.weekdayName(wd)} $hour:00"
+    }
+
+    fun setOdoSettings(carId: Long, weekday: Int, hour: Int, days: Int) {
+        com.sayyanaty.app.notify.Reminders.setOdoSettings(getApplication(), carId, weekday, hour, days)
+        say("اتحفظ تذكير العداد")
     }
 
     fun hidePart(car: Car, partId: String, name: String) {
@@ -434,11 +459,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val sheets = ArrayList<Pair<String, List<List<String>>>>()
         sheets.add(
             Backup.SETTINGS to Backup.settingsRows(
-                mapOf(
-                    "odo_value" to odoReminderValue().toString(),
-                    "odo_unit" to odoReminderUnit(),
-                    "catalog_version" to catalog.version.toString()
-                )
+                mapOf("catalog_version" to catalog.version.toString())
             )
         )
         for (car in cars) {
@@ -535,6 +556,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     return false
                 }
                 if (firstCarId == 0L) firstCarId = newId
+                com.sayyanaty.app.notify.Reminders.scheduleOdometer(getApplication(), newId)
                 val pidMap = HashMap<String, String>()
                 for (p in cs.parts) {
                     if (p.partId.startsWith("CUSTOM:")) {
@@ -560,8 +582,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     servicesIn++
                 }
             }
-            parsed.settings["odo_value"]?.toIntOrNull()?.let { repo.setMeta("odo_value", it.toString()) }
-            parsed.settings["odo_unit"]?.takeIf { it.isNotBlank() }?.let { repo.setMeta("odo_unit", it) }
+            // تذكير العداد بقى إعداد لكل عربية، فمش بنستورد إعداد قديم عام.
             refresh()
             if (firstCarId != 0L) open(firstCarId)
             say("ات restoreت ${parsed.cars.size} عربية و$servicesIn صيانة")
@@ -753,7 +774,11 @@ fun GarageScreen(vm: AppViewModel) {
 
     ) { pad ->
         androidx.compose.runtime.LaunchedEffect(vm.odoRequest) {
-            if (vm.odoRequest && vm.cars.isNotEmpty()) vm.open(vm.cars.first().id)
+            if (vm.odoRequest) {
+                val want = vm.odoRequestCarId
+                val id = if (want != 0L && vm.cars.any { it.id == want }) want else vm.cars.firstOrNull()?.id
+                if (id != null) vm.open(id)
+            }
         }
         Column(Modifier.fillMaxSize().padding(pad)) {
             if (vm.cars.isEmpty()) {
@@ -1856,6 +1881,7 @@ fun SettingsScreen(vm: AppViewModel) {
     var delCar by remember { mutableStateOf<Car?>(null) }
     var pendingImport by remember { mutableStateOf<List<Pair<String, List<List<String>>>>?>(null) }
     var importCheck by remember { mutableStateOf<AppViewModel.ImportCheck?>(null) }
+    var odoEditCar by remember { mutableStateOf<Car?>(null) }
 
     fun shareXlsx(fileName: String, sheets: List<Pair<String, List<List<String>>>>, subject: String, done: String) {
         try {
@@ -1925,50 +1951,37 @@ fun SettingsScreen(vm: AppViewModel) {
             Spacer(Modifier.height(12.dp))
             Spacer(Modifier.height(20.dp))
             Text("تذكير قراءة العداد", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Spacer(Modifier.height(6.dp))
-            var odoVal by remember { mutableStateOf(vm.odoReminderValue().toString()) }
-            var odoUnit by remember { mutableStateOf(vm.odoReminderUnit()) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = odoVal,
-                    onValueChange = { odoVal = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("كل") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.width(90.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                for (u in listOf("days", "months", "years")) {
-                    val selected = odoUnit == u
-                    val label = if (u == "days") "يوم" else if (u == "months") "شهر" else "سنة"
-                    TextButton(
-                        onClick = { odoUnit = u },
-                        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                            contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
-                        ),
-                        modifier = Modifier.background(
-                            if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                            RoundedCornerShape(8.dp)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "لكل عربية: اليوم والوقت وكل قد إيه. الافتراضي كل جمعة 12 الظهر.",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            for (car in vm.cars) {
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(car.title(), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            vm.odoSettingsText(car.id),
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    ) { Text(label) }
+                    }
+                    TextButton(onClick = { odoEditCar = car }) { Text("تغيير") }
                 }
             }
-            Spacer(Modifier.height(6.dp))
-            val ctx = androidx.compose.ui.platform.LocalContext.current
-            TextButton(onClick = {
-                val v = odoVal.toIntOrNull()
-                if (v != null && v > 0) {
-                    vm.setOdoReminder(v, odoUnit)
-                    com.sayyanaty.app.notify.Reminders.scheduleOdometer(ctx, v, odoUnit)
-                    vm.say("اتحفظ التذكير")
-                }
-            }) { Text("احفظ التذكير") }
-
+            odoEditCar?.let { car ->
+                OdoReminderDialog(vm, car) { odoEditCar = null }
+            }
             if (!com.sayyanaty.app.notify.Reminders.canExact(ctx)) {
                 TextButton(onClick = { com.sayyanaty.app.notify.Reminders.requestExact(ctx) }) {
                     Text("اسمح بالتنبيهات الدقيقة")
                 }
-
             }
             Spacer(Modifier.height(20.dp))
             Text("العربيات", fontWeight = FontWeight.Bold, fontSize = 17.sp)
@@ -2085,5 +2098,100 @@ fun SettingsScreen(vm: AppViewModel) {
             Spacer(Modifier.height(6.dp))
 
         }
+    }
+}
+
+/** اختيار تذكير العداد لعربية: اليوم + الساعة + المدة. */
+@Composable
+private fun OdoReminderDialog(vm: AppViewModel, car: Car, onDismiss: () -> Unit) {
+    val cur = remember(car.id) { vm.odoSettings(car.id) }
+    var wd by remember { mutableStateOf(cur.first) }
+    var hour by remember { mutableStateOf(cur.second) }
+    var days by remember { mutableStateOf(cur.third) }
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp)) {
+                Text("تذكير عداد ${car.title()}", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Spacer(Modifier.height(14.dp))
+
+                Text("كل قد إيه", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (d in listOf(7, 14, 30)) {
+                        PickChip(
+                            text = com.sayyanaty.app.notify.OdoSchedule.periodText(d),
+                            selected = days == d,
+                            modifier = Modifier.weight(1f)
+                        ) { days = d }
+                    }
+                }
+
+                Spacer(Modifier.height(14.dp))
+                Text("اليوم", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(6.dp))
+                for (row in com.sayyanaty.app.notify.OdoSchedule.weekdays.chunked(4)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (w in row) {
+                            PickChip(
+                                text = com.sayyanaty.app.notify.OdoSchedule.weekdayName(w),
+                                selected = wd == w,
+                                modifier = Modifier.weight(1f)
+                            ) { wd = w }
+                        }
+                        repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Text("الساعة", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(6.dp))
+                for (row in (6..21).toList().chunked(6)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (h in row) {
+                            PickChip(
+                                text = "$h:00",
+                                selected = hour == h,
+                                modifier = Modifier.weight(1f),
+                                small = true
+                            ) { hour = h }
+                        }
+                        repeat(6 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
+
+                Spacer(Modifier.height(14.dp))
+                PrimaryButton("احفظ") {
+                    vm.setOdoSettings(car.id, wd, hour, days)
+                    onDismiss()
+                }
+                Spacer(Modifier.height(8.dp))
+                SecondaryButton("إلغاء") { onDismiss() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickChip(
+    text: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    small: Boolean = false,
+    onClick: () -> Unit
+) {
+    TextButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+            contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+        ),
+        modifier = modifier.background(
+            if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+            RoundedCornerShape(10.dp)
+        )
+    ) {
+        Text(text, fontSize = if (small) 12.sp else 13.sp, maxLines = 1)
     }
 }

@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -15,27 +17,64 @@ import com.sayyanaty.app.data.Due
 import com.sayyanaty.app.data.Repo
 import java.util.Calendar
 
-/** تنبيهات الصيانة: فحص يومي للجراج كله وإشعار بالقطع اللي قربت أو عدّت. */
+/** تنبيهات الصيانة: فحص يومي للجراج كله + تذكير قراءة العداد لكل عربية. */
 object Reminders {
-    const val CHANNEL = "due"
+
+    /** القناة القديمة (أهمية عادية). بتتشال وتتعمل القناة الجديدة بأهمية عالية. */
+    private const val CHANNEL_OLD = "due"
+    const val CHANNEL = "due_v2"
+
     const val ACTION_CHECK = "com.sayyanaty.app.DAILY_CHECK"
     private const val REQ = 4201
 
+    /**
+     * قناة واحدة بأهمية عالية (heads-up + صوت + اهتزاز). أهمية قناة موجودة مينفعش تتغير،
+     * فلو لقيناها بأهمية أقل بنمسحها ونعيد إنشاءها.
+     */
     fun ensureChannel(ctx: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel(CHANNEL, "تنبيهات الصيانة", NotificationManager.IMPORTANCE_DEFAULT)
-            ch.description = "تنبيه بالقطع اللي قرب ميعادها أو عدّت الكيلومتر المسموح"
-            ctx.getSystemService(NotificationManager::class.java)?.createNotificationChannel(ch)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
+        runCatching { nm.deleteNotificationChannel(CHANNEL_OLD) }
+        val existing = nm.getNotificationChannel(CHANNEL)
+        if (existing != null && existing.importance >= NotificationManager.IMPORTANCE_HIGH) return
+        if (existing != null) runCatching { nm.deleteNotificationChannel(CHANNEL) }
+        val ch = NotificationChannel(CHANNEL, "تنبيهات الصيانة", NotificationManager.IMPORTANCE_HIGH)
+        ch.description = "تنبيه بالقطع اللي قرب ميعادها أو عدّت، وتذكير بقراءة العداد"
+        ch.enableVibration(true)
+        ch.vibrationPattern = longArrayOf(0, 300, 200, 300)
+        ch.enableLights(true)
+        ch.setShowBadge(true)
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), attrs)
+        nm.createNotificationChannel(ch)
+    }
+
+    private fun builder(ctx: Context, title: String, text: String, open: PendingIntent): NotificationCompat.Builder {
+        val b = NotificationCompat.Builder(ctx, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            b.setDefaults(NotificationCompat.DEFAULT_ALL)
+            b.setVibrate(longArrayOf(0, 300, 200, 300))
         }
+        return b
     }
 
     /**
-     * تنبيه يومي الساعة 9. بنستخدم setAndAllowWhileIdle (مش repeating) عشان يشتغل والجهاز نايم،
+     * تنبيه يومي الساعة 9 لفحص الجراج. setAndAllowWhileIdle (مش repeating) عشان يشتغل والجهاز نايم،
      * وبعد كل مرة الـreceiver بيعيد جدولة اللي بعدها.
      */
     fun schedule(ctx: Context) {
-        val pi = pending(ctx, ACTION_CHECK, REQ)
-        setWake(ctx, Due.nextNineAmMillis(System.currentTimeMillis()), pi)
+        setWake(ctx, Due.nextNineAmMillis(System.currentTimeMillis()), pending(ctx, ACTION_CHECK, REQ))
     }
 
     /** هل النظام بيسمح بألارم دقيق؟ (أندرويد 12+ محتاج موافقة المستخدم) */
@@ -88,75 +127,108 @@ object Reminders {
         )
     }
 
-    const val ACTION_ODO = "com.sayyanaty.app.ODO_REMINDER"
-    private const val ODO_NEXT = "odo_next"
-    private const val REQ_ODO = 4202
+    // ---------------- تذكير قراءة العداد: لكل عربية إعدادها (يوم + ساعة + مدة) ----------------
 
-    /** تذكير قراءة العداد كل X يوم/شهر/سنة حسب اختيار العميل. */
-    private const val DAY_MS = 24L * 60L * 60L * 1000L
+    const val ACTION_ODO_CAR = "com.sayyanaty.app.ODO_CAR"
+    private const val REQ_ODO_CAR = 5300
+    private const val REQ_ODO_LEGACY = 4202
+    private const val ACTION_ODO_LEGACY = "com.sayyanaty.app.ODO_REMINDER"
+    private const val KEY_WD = "odo_wd_"
+    private const val KEY_HOUR = "odo_hour_"
+    private const val KEY_DAYS = "odo_days_"
+    private const val KEY_NEXT = "odo_next_"
 
-    private fun daysOf(value: Int, unit: String): Long = when (unit) {
-        "days" -> value.toLong()
-        "years" -> value.toLong() * 365L
-        else -> value.toLong() * 30L
-    }
+    fun odoWeekday(ctx: Context, carId: Long): Int =
+        Repo(ctx).meta(KEY_WD + carId)?.toIntOrNull() ?: OdoSchedule.DEFAULT_WEEKDAY
 
-    fun scheduleOdometer(ctx: Context, value: Int, unit: String) {
-        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
-        val days = daysOf(value, unit)
-        if (days <= 0) return
-        val at = System.currentTimeMillis() + days * DAY_MS
-        Repo(ctx).setMeta(ODO_NEXT, at.toString())
-        setWake(ctx, at, pending(ctx, ACTION_ODO, REQ_ODO))
-    }
+    fun odoHour(ctx: Context, carId: Long): Int =
+        Repo(ctx).meta(KEY_HOUR + carId)?.toIntOrNull() ?: OdoSchedule.DEFAULT_HOUR
 
-    /** بعد ما التذكير يضرب: الميعاد الجاي من نفس الإعدادات. */
-    fun afterOdometerFired(ctx: Context) {
+    fun odoDays(ctx: Context, carId: Long): Int =
+        Repo(ctx).meta(KEY_DAYS + carId)?.toIntOrNull() ?: OdoSchedule.DEFAULT_DAYS
+
+    fun setOdoSettings(ctx: Context, carId: Long, weekday: Int, hour: Int, days: Int) {
         val repo = Repo(ctx)
-        val v = repo.meta("odo_value")?.toIntOrNull() ?: 1
-        scheduleOdometer(ctx, v, repo.meta("odo_unit") ?: "months")
+        repo.setMeta(KEY_WD + carId, weekday.toString())
+        repo.setMeta(KEY_HOUR + carId, hour.toString())
+        repo.setMeta(KEY_DAYS + carId, days.toString())
+        // تغيير الإعداد = حساب ميعاد جديد من دلوقتي.
+        scheduleOdometer(ctx, carId, System.currentTimeMillis())
+    }
+
+    /** تذكير عربية واحدة من لحظة from. بيتنادى كمان لما العداد يتحدّث فالتذكير يرجع من جديد. */
+    fun scheduleOdometer(ctx: Context, carId: Long, from: Long = System.currentTimeMillis()) {
+        val at = OdoSchedule.firstAtOrAfter(odoWeekday(ctx, carId), odoHour(ctx, carId), from)
+        Repo(ctx).setMeta(KEY_NEXT + carId, at.toString())
+        setWake(ctx, at, odoPending(ctx, carId))
+    }
+
+    fun cancelOdometer(ctx: Context, carId: Long) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
+        runCatching { am.cancel(odoPending(ctx, carId)) }
+        Repo(ctx).setMeta(KEY_NEXT + carId, "0")
+    }
+
+    private fun odoPending(ctx: Context, carId: Long): PendingIntent {
+        val intent = Intent(ctx, AlarmReceiver::class.java)
+            .setAction(ACTION_ODO_CAR)
+            .putExtra("carId", carId)
+        return PendingIntent.getBroadcast(
+            ctx, REQ_ODO_CAR + carId.toInt(), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    /** بعد ما التذكير يضرب: الميعاد اللي بعده بنفس اليوم والوقت والمدة. */
+    fun afterOdometerFired(ctx: Context, carId: Long) {
+        val repo = Repo(ctx)
+        val prev = repo.meta(KEY_NEXT + carId)?.toLongOrNull() ?: System.currentTimeMillis()
+        val at = OdoSchedule.nextAfter(odoWeekday(ctx, carId), odoHour(ctx, carId), odoDays(ctx, carId), prev)
+        repo.setMeta(KEY_NEXT + carId, at.toString())
+        setWake(ctx, at, odoPending(ctx, carId))
+    }
+
+    fun notifyOdometer(ctx: Context, carId: Long) {
+        val car = Repo(ctx).cars().firstOrNull { it.id == carId }
+        if (car == null) {
+            cancelOdometer(ctx, carId)
+            return
+        }
+        ensureChannel(ctx)
+        val open = PendingIntent.getActivity(
+            ctx, 1,
+            Intent(ctx, MainActivity::class.java).putExtra("odometer", true).putExtra("carId", carId),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = builder(
+            ctx,
+            "حدّث عداد عربيتك",
+            "${car.title()} — ادخل الكيلومترات الجديدة عشان المتبقي على كل قطعة يتحسب صح.",
+            open
+        ).build()
+        runCatching { NotificationManagerCompat.from(ctx).notify(REQ_ODO_CAR + carId.toInt(), n) }
     }
 
     /**
      * بعد ريستارت أو تغيير وقت/توقيت أندرويد بيلغي كل الألارم، فبنرجّع الميعاد المحفوظ زي ما هو.
-     * لو الميعاد فات وهو الجهاز مقفول، بننبّه بعد دقيقة ونكمل السلسلة. ولو مفيش ميعاد محفوظ،
-     * بنحسب واحد جديد من الإعدادات الحالية.
+     * لو الميعاد فات وهو الجهاز مقفول، بنحسب الميعاد الجاي من نفس الإعداد.
      */
     fun restoreOdometer(ctx: Context) {
         val repo = Repo(ctx)
-        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
-        val v = repo.meta("odo_value")?.toIntOrNull() ?: 1
-        val unit = repo.meta("odo_unit") ?: "months"
-        val days = daysOf(v, unit)
-        if (days <= 0) return
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        // ألارم التذكير القديم (قبل 1.2.0) بيتشال
+        runCatching { am?.cancel(pending(ctx, ACTION_ODO_LEGACY, REQ_ODO_LEGACY)) }
         val now = System.currentTimeMillis()
-        val saved = repo.meta(ODO_NEXT)?.toLongOrNull()
-        val at = when {
-            saved == null -> now + days * DAY_MS
-            saved > now + 60_000L -> saved
-            else -> now + 60_000L
-        }
-        repo.setMeta(ODO_NEXT, at.toString())
-        setWake(ctx, at, pending(ctx, ACTION_ODO, REQ_ODO))
-    }
-
-    fun notifyOdometer(ctx: Context) {
-        ensureChannel(ctx)
-        val open = PendingIntent.getActivity(
-            ctx, 1,
-            Intent(ctx, MainActivity::class.java).putExtra("odometer", true),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val n = NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("حدّث قراءة العداد")
-            .setContentText("ادخل الكيلومترات الجديدة عشان التطبيق يحسب المتبقي على كل قطعة.")
-            .setContentIntent(open)
-            .setAutoCancel(true)
-            .build()
-        try {
-            NotificationManagerCompat.from(ctx).notify(REQ_ODO, n)
-        } catch (e: SecurityException) {
+        for (car in repo.cars()) {
+            val wd = odoWeekday(ctx, car.id)
+            val hour = odoHour(ctx, car.id)
+            val saved = repo.meta(KEY_NEXT + car.id)?.toLongOrNull() ?: 0L
+            val at = when {
+                saved > now + 60_000L -> saved
+                else -> OdoSchedule.firstAtOrAfter(wd, hour, now + 60_000L)
+            }
+            repo.setMeta(KEY_NEXT + car.id, at.toString())
+            setWake(ctx, at, odoPending(ctx, car.id))
         }
     }
 
@@ -165,34 +237,25 @@ object Reminders {
         val repo = Repo(ctx)
         val catalog = CatalogStore.load(ctx)
         val today = Due.today()
-        val lines = ArrayList<String>()
-        var worst = Due.FAR
+        val entries = ArrayList<DueDigest.Entry>()
         for (car in repo.cars()) {
             for (p in catalog.planFor(car.catalogCarId)) {
                 val part = catalog.part(p.partId) ?: continue
                 val last = repo.lastService(car.id, p.partId)
                 val st = Due.compute(p, car.odometer, today, last?.odometer, last?.date)
                 if (st.state == Due.NEAR || st.state == Due.PASSED) {
-                    if (st.state == Due.PASSED) worst = Due.PASSED
-                    lines.add("${car.title()} — ${part.nameAr}: ${Due.kmLine(st)}")
+                    entries.add(DueDigest.Entry(car.title(), part.nameAr, st))
                 }
             }
         }
-        if (lines.isEmpty()) return 0
+        val digest = DueDigest.build(entries) ?: return 0
         ensureChannel(ctx)
-        val body = if (lines.size == 1) lines[0] else lines.take(3).joinToString(" · ") +
-            (if (lines.size > 3) " (+${lines.size - 3})" else "")
         val open = PendingIntent.getActivity(
             ctx, 0, Intent(ctx, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val n = NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(if (worst == Due.PASSED) "فيه صيانة عدّت ميعادها" else "فيه صيانة قربت")
-            .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n")))
-            .setContentIntent(open)
-            .setAutoCancel(true)
+        val n = builder(ctx, digest.title, digest.body, open)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(digest.lines.joinToString("\n")))
             .build()
         return try {
             NotificationManagerCompat.from(ctx).notify(REQ, n)
