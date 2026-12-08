@@ -20,14 +20,20 @@ data class Catalog(
     val sources: List<Source>,
     val generic: List<PlanItem>
 ) {
-    fun part(id: String): Part? = parts.firstOrNull { it.id == id }
-    fun car(id: String): CatalogCar? = cars.firstOrNull { it.id == id }
-    fun source(id: String): Source? = sources.firstOrNull { it.id == id }
+    // فهارس بتتبني مرة واحدة بدل بحث خطّي في كل نداء (الحالة بتتحسب لكل قطعة في كل بناء شاشة).
+    private val partIndex by lazy(LazyThreadSafetyMode.NONE) { parts.associateBy { it.id } }
+    private val carIndex by lazy(LazyThreadSafetyMode.NONE) { cars.associateBy { it.id } }
+    private val sourceIndex by lazy(LazyThreadSafetyMode.NONE) { sources.associateBy { it.id } }
+    private val plansByCar by lazy(LazyThreadSafetyMode.NONE) { plans.groupBy { it.carId } }
+
+    fun part(id: String): Part? = partIndex[id]
+    fun car(id: String): CatalogCar? = carIndex[id]
+    fun source(id: String): Source? = sourceIndex[id]
 
     /** خطة العربية. لو العربية مش في الكتالوج بنستخدم الجدول العام التقديري. */
     fun planFor(catalogCarId: String): List<PlanItem> {
-        val own = plans.filter { it.carId == catalogCarId }
-        return if (own.isNotEmpty()) own else generic
+        val own = plansByCar[catalogCarId]
+        return if (!own.isNullOrEmpty()) own else generic
     }
 
     fun hasOwnPlan(catalogCarId: String): Boolean = plans.any { it.carId == catalogCarId }

@@ -1,5 +1,5 @@
 {
- "version": 5,
+ "version": 6,
  "updated_at": "2026-12-08",
  "parts": [
   {
@@ -3507,14 +3507,6 @@
    "interval_months": 36
   },
   {
-   "part_id": "TIMING_BELT",
-   "notes_ar": "لو العربية بسير كاتينة؛ كتير من الموديلات الحديثة جنزير",
-   "source_id": "EST",
-   "confidence": "estimated",
-   "interval_km": 100000,
-   "interval_months": 60
-  },
-  {
    "part_id": "DRIVE_BELT",
    "notes_ar": "",
    "source_id": "EST",
@@ -3614,11 +3606,11 @@
   },
   {
    "part_id": "WATER_PUMP",
-   "notes_ar": "غالبًا مع سير الكاتينة",
+   "notes_ar": "طلمبة مياه — بتتغير مع سير الكاتينة في العربيات اللي بسير كاتينة",
    "source_id": "EST",
    "confidence": "estimated",
-   "interval_km": 100000,
-   "interval_months": 60
+   "interval_km": 60000,
+   "interval_months": 48
   }
  ],
  "sources": [

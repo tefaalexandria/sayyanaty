@@ -12,14 +12,24 @@ android {
         applicationId = "com.sayyanaty.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 100
-        versionName = "1.0.0"
+        versionCode = 110
+        versionName = "1.1.0"
         resourceConfigurations += listOf("ar", "en")
     }
 
     buildTypes {
         debug { isMinifyEnabled = false }
-        release { isMinifyEnabled = false }
+        // نسخة release حقيقية: R8 + تقليص الموارد. التوقيع بنفس مفتاح الـdebug
+        // عشان تتركب فوق 1.1.0 اللي على الجهاز من غير ما تمسح البيانات.
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android.txt"),
+                "proguard-rules.pro"
+            )
+        }
     }
 
     compileOptions {

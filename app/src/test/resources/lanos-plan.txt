@@ -1,0 +1,21 @@
+# CHEVROLET-LANOS-2005-1500 — خطة الكتالوج زي ما هي في catalog.json (version 6)
+# part_id|intervalKm|intervalMonths|checkEveryKm|name_ar
+OIL_ENGINE|5000|6||زيت المحرك
+OIL_FILTER|5000|6||فلتر الزيت
+AIR_FILTER|20000|12||فلتر الهوا
+AC_FILTER|15000|12||فلتر التكييف
+FUEL_FILTER|40000|24||فلتر البنزين
+SPARK_PLUGS|30000|24||البوجيهات
+TIMING_BELT|60000|48||سير الكاتينة
+DRIVE_BELT|60000|48||سير الدينامو
+COOLANT|40000|24||مياه التبريد
+GEAR_OIL_MT|60000|48||زيت الفتيس المانيوال
+BRAKE_FLUID|40000|24||زيت الفرامل
+BRAKE_PADS_FRONT|||10000|تيل الفرامل أمامي
+BRAKE_PADS_REAR|||10000|تيل الفرامل خلفي
+BRAKE_DISCS|||20000|الطنابير
+BATTERY||36|10000|البطارية
+TIRES|50000|60||الكاوتش
+SHOCK_ABSORBERS|||20000|المساعدين
+WIPER_BLADES||12||المساحات
+WATER_PUMP|60000|48||طلمبة المياه

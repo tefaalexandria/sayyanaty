@@ -178,13 +178,16 @@ object Xlsx {
     private fun parseRows(xml: String, shared: List<String>): List<List<String>> {
         val rows = ArrayList<List<String>>()
         val rowRe = Regex("<row[^>]*>(.*?)</row>", RegexOption.DOT_MATCHES_ALL)
-        val cellRe = Regex("<c([^>]*)>(.*?)</c>", RegexOption.DOT_MATCHES_ALL)
+        // الخلية الفاضية بتتكتب في إكسل مقفولة على نفسها <c r="B1" s="2"/>. لو الـ regex
+        // ما اتخطّاهاش، بتبلع اللي بعدها والقيم بتتحرك عمود — فالملفات اللي جاية من إكسل
+        // بتتقري غلط (التواريخ والأرقام بتقع في أعمدة تانية).
+        val cellRe = Regex("<c([^>]*?)(?:/>|>(.*?)</c>)", RegexOption.DOT_MATCHES_ALL)
         for (rowMatch in rowRe.findAll(xml)) {
             val cells = HashMap<Int, String>()
             var next = 0
             for (cm in cellRe.findAll(rowMatch.groupValues[1])) {
                 val a = attrs(cm.groupValues[1])
-                val body = cm.groupValues[2]
+                val body = cm.groupValues.getOrNull(2).orEmpty()
                 val col = a["r"]?.takeWhile { it.isLetter() }?.uppercase() ?: ""
                 val isShared = a["t"] == "s"
                 val raw = Regex("<t[^>]*>(.*?)</t>", RegexOption.DOT_MATCHES_ALL).find(body)?.groupValues?.get(1)
@@ -201,7 +204,7 @@ object Xlsx {
                     idx -= 1
                 }
                 if (idx < 0) idx = next
-                cells[idx] = text
+                if (body.isNotEmpty()) cells[idx] = text
                 next = idx + 1
             }
             val max = cells.keys.maxOrNull() ?: -1

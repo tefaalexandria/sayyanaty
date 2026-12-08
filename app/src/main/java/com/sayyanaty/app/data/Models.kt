@@ -55,6 +55,19 @@ data class Source(
     val url: String
 )
 
+/**
+ * قرار الاستيراد: أي عربية موجودة الملف بيستبدلها.
+ * القاعدة: نفس كود الكتالوج (وبنفس الاسم لو موجود) — عربية بكود مختلف بتتضاف جديدة
+ * ومش بتلمس أي عربية تانية في الجراج.
+ */
+object ImportMatch {
+    fun indexToReplace(existing: List<Car>, catalogCarId: String, label: String): Int {
+        val sameCode = existing.withIndex().filter { it.value.catalogCarId == catalogCarId }
+        if (sameCode.isEmpty()) return -1
+        return (sameCode.firstOrNull { it.value.label == label } ?: sameCode.first()).index
+    }
+}
+
 /** عربية في جراج العميل. */
 data class Car(
     val id: Long = 0,
@@ -79,6 +92,19 @@ data class CustomPart(
     val intervalKm: Int? = null,
     val intervalMonths: Int? = null
 )
+
+/**
+ * آخر صيانة لكل قطعة من صفوف مرتّبة بنفس ترتيب استعلام lastService
+ * (عداد DESC، تاريخ DESC، id DESC). الغرض: استعلام واحد بدل استعلام لكل قطعة.
+ * الدالة نقية عشان تتست على JVM من غير أندرويد.
+ */
+object LastByPart {
+    fun pick(rows: List<ServiceRecord>): Map<String, ServiceRecord> {
+        val out = HashMap<String, ServiceRecord>()
+        for (r in rows) if (!out.containsKey(r.partId)) out[r.partId] = r
+        return out
+    }
+}
 
 /** صف في سجل الصيانة: العميل عمل صيانة/تغيير قطعة عند كيلومتر معيّن. */
 data class ServiceRecord(

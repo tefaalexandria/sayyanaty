@@ -13,7 +13,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.sayyanaty.app.notify.Reminders
 import com.sayyanaty.app.ui.AppRoot
 import com.sayyanaty.app.ui.AppViewModel
@@ -22,10 +25,13 @@ import com.sayyanaty.app.ui.SayyanatyTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Reminders.ensureChannel(this)
-        Reminders.schedule(this)
+        // التنبيهات مش مستعجلة على أول فريم: بنجهّزها في الخلفية بدل ما تعطّل الستارت.
         // مش بنعيد الجدولة من الأول كل مرة التطبيق يفتح، عشان ميعاد التذكير ميتأجلش للأبد.
-        Reminders.restoreOdometer(this)
+        lifecycleScope.launch(Dispatchers.IO) {
+            Reminders.ensureChannel(this@MainActivity)
+            Reminders.schedule(this@MainActivity)
+            Reminders.restoreOdometer(this@MainActivity)
+        }
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {

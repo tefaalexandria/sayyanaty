@@ -7,6 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +32,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -57,11 +66,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.AndroidViewModel
+import com.sayyanaty.app.data.Brands
 import com.sayyanaty.app.data.Car
 import com.sayyanaty.app.data.Catalog
 import com.sayyanaty.app.data.CatalogCar
 import com.sayyanaty.app.data.CatalogStore
 import com.sayyanaty.app.data.Due
+import com.sayyanaty.app.data.ImportMatch
 import com.sayyanaty.app.data.Part
 import com.sayyanaty.app.data.PlanItem
 import com.sayyanaty.app.data.Repo
@@ -92,6 +103,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // مفيش رسالة متخزنة: كل رسالة بتظهر كـToast لحظة حدوثها وخلاص، فمش بتنط لشاشة تانية.
 
     /** كل كتابة في القاعدة بتزوّد الرقم ده، والشاشات بتقرأ بيه فبتبني نفسها من جديد. */
+    init {
+        // العربيات اللي اتضافت قبل 1.1.0 مش هنسألها عن اختيار القطع تاني.
+        for (c in repo.cars()) {
+            if (repo.meta("parts_ok_${c.id}") == null) repo.setMeta("parts_ok_${c.id}", "1")
+        }
+    }
+
     var dbRev: Int by mutableStateOf(0)
         private set
 
@@ -151,6 +169,76 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         )
         refresh()
         open(id)
+    }
+
+    fun addCustomCar(brandAr: String, modelAr: String, odometer: Int): Boolean {
+        val brand = brandAr.trim()
+        val model = modelAr.trim()
+        if (brand.isBlank() || model.isBlank()) {
+            fail("إضافة عربية", IllegalArgumentException("اكتب الماركة والموديل"))
+            return false
+        }
+        val now = System.currentTimeMillis()
+        val id = repo.addCar(
+            Car(
+                catalogCarId = "CUSTOM:" + (brand + "-" + model).replace(" ", "-"),
+                label = "$brand $model",
+                brandAr = brand,
+                modelAr = model,
+                year = 0,
+                engineCc = 0,
+                odometer = odometer,
+                odometerAt = now,
+                createdAt = now
+            )
+        )
+        if (id <= 0L) {
+            fail("إضافة عربية", IllegalStateException("القاعدة ما حفظتش العربية"))
+            return false
+        }
+        refresh()
+        open(id)
+        return true
+    }
+
+    /** تعديل آخر تغيير مسجل على القطعة (نفس السجل، مش سجل جديد). */
+    fun updateService(rec: ServiceRecord, date: String, odometer: Int, costPiastres: Long, notes: String): Boolean {
+        if (Due.parse(date) == null) {
+            fail("حفظ آخر تغيير", IllegalArgumentException("اختار التاريخ"))
+            return false
+        }
+        return try {
+            if (repo.updateService(rec.id, date, odometer, costPiastres, notes)) {
+                refresh()
+                say("اتحفظ")
+                true
+            } else {
+                fail("حفظ آخر تغيير", IllegalStateException("القاعدة ما حفظتش التعديل"))
+                false
+            }
+        } catch (e: Throwable) {
+            fail("حفظ آخر تغيير", e)
+            false
+        }
+    }
+
+    /** أول مرة تفتح العربية: لسه ماختارش قطعها. */
+    fun needsPartChoice(carId: Long): Boolean = repo.meta("parts_ok_$carId") == null
+
+    fun setPartSelection(car: Car, keep: Set<String>) {
+        for (p in catalog.planFor(car.catalogCarId)) {
+            if (keep.contains(p.partId)) repo.showPart(car.id, p.partId) else repo.hidePart(car.id, p.partId)
+        }
+        repo.setMeta("parts_ok_${car.id}", "1")
+        refresh()
+    }
+
+    var historyPartId: String? by mutableStateOf(null)
+        private set
+
+    fun openHistory(partId: String?) {
+        historyPartId = partId
+        screen = Screen.HISTORY
     }
 
     fun deleteCar(id: Long) {
@@ -220,18 +308,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         repo.setMeta("odo_unit", unit)
     }
 
-    var lastHidden by mutableStateOf<Triple<Long, String, String>?>(null)
-        private set
-
     fun hidePart(car: Car, partId: String, name: String) {
         repo.hidePart(car.id, partId)
-        lastHidden = Triple(car.id, partId, name)
-        refresh()
-    }
-
-    fun undoHide() {
-        lastHidden?.let { repo.showPart(it.first, it.second) }
-        lastHidden = null
         refresh()
     }
 
@@ -270,10 +348,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun brandEn(car: Car): String = catalog.car(car.catalogCarId)?.brandEn ?: ""
 
-    fun partName(carId: Long, partId: String): String =
-        catalog.part(partId)?.nameAr
-            ?: repo.customParts(carId).firstOrNull { "CUSTOM:" + it.id == partId }?.name
-            ?: partId
+    fun partName(carId: Long, partId: String): String = partNames(carId)[partId] ?: partId
 
     fun addCustomPart(car: Car, name: String, intervalKm: Int?, intervalMonths: Int?) {
         if (name.isBlank()) return
@@ -417,7 +492,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (!parsed.isBackup) {
             return ImportCheck(false, "الملف مش نسخة احتياطية من صياناتي (مفيش فيه ورقة بيانات عربية)", 0, 0, 0, 0)
         }
-        val replace = parsed.cars.count { c -> cars.any { it.catalogCarId == c.catalogCarId } }
+        val replace = parsed.cars.count { c -> ImportMatch.indexToReplace(cars, c.catalogCarId, c.label) >= 0 }
         val msg = if (replace > 0) {
             "فيه $replace عربية موجودة عندك بالفعل وهتتبدل بياناتها باللي في الملف."
         } else {
@@ -436,9 +511,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             var firstCarId = 0L
             var servicesIn = 0
             for (cs in parsed.cars) {
-                val existing = cars.firstOrNull { it.catalogCarId == cs.catalogCarId && it.label == cs.label }
-                    ?: cars.firstOrNull { it.catalogCarId == cs.catalogCarId }
-                if (existing != null) repo.deleteCar(existing.id)
+                // بيمسح بس عربية بنفس كود الكتالوج (وبنفس الاسم لو فيه أكتر من واحدة).
+                // عربية بكود تاني بتتضاف جديدة — الاستيراد مش بيمسح الجراج.
+                val existingIdx = ImportMatch.indexToReplace(cars, cs.catalogCarId, cs.label)
+                if (existingIdx >= 0) repo.deleteCar(cars[existingIdx].id)
                 val now = System.currentTimeMillis()
                 val label = cs.label.ifBlank { cs.brandAr + " " + cs.modelAr }
                 val newId = repo.addCar(
@@ -500,18 +576,46 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun lastService(carId: Long, partId: String): ServiceRecord? = repo.lastService(carId, partId)
 
+    // الشاشات بتقرا الحالة في كل recomposition، وقراءة القاعدة على الـmain thread هي أغلى حاجة
+    // في بناء الشاشة. الكاش بيتفضّى مع كل كتابة (dbRev)، فمفيش داتا قديمة.
+    private var cacheRev = -1
+    private val statusCache = HashMap<Long, List<Pair<Part, Due.Status>>>()
+    private val nameCache = HashMap<Long, Map<String, String>>()
+
+    private fun syncCache() {
+        if (cacheRev != dbRev) {
+            cacheRev = dbRev
+            statusCache.clear()
+            nameCache.clear()
+        }
+    }
+
+    /** أسماء القطع لعربية واحدة: اسم الكتالوج + القطع المضافة. استعلام واحد ومرة واحدة. */
+    fun partNames(carId: Long): Map<String, String> {
+        syncCache()
+        nameCache[carId]?.let { return it }
+        val m = HashMap<String, String>(catalog.parts.size + 8)
+        for (p in catalog.parts) m[p.id] = p.nameAr
+        for (cp in repo.customParts(carId)) m["CUSTOM:" + cp.id] = cp.name
+        nameCache[carId] = m
+        return m
+    }
+
     fun statuses(car: Car): List<Pair<Part, Due.Status>> {
+        syncCache()
+        statusCache[car.id]?.let { return it }
         val plan = catalog.planFor(car.catalogCarId)
         val today = Due.today()
         val hidden = repo.hiddenParts(car.id)
         val aliases = repo.partNames(car.id)
         val overrides = repo.partIntervals(car.id)
+        val lastByPart = repo.lastServices(car.id)
         val out = ArrayList<Pair<Part, Due.Status>>()
         for (p in plan) {
             if (hidden.contains(p.partId)) continue
             val base = catalog.part(p.partId) ?: continue
             val part = aliases[p.partId]?.let { base.copy(nameAr = it) } ?: base
-            val last = repo.lastService(car.id, p.partId)
+            val last = lastByPart[p.partId]
             val ov = overrides[p.partId]
             val plan2 = if (ov != null) p.copy(intervalKm = ov.first ?: p.intervalKm, intervalMonths = ov.second ?: p.intervalMonths) else p
             out.add(part to Due.compute(plan2, car.odometer, today, last?.odometer, last?.date))
@@ -528,18 +632,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 notes = "قطعة أضافها العميل",
                 confidence = PlanItem.CONF_ESTIMATED
             )
-            val last = repo.lastService(car.id, part.id)
+            val last = lastByPart[part.id]
             val ov = overrides[part.id]
             val plan2 = if (ov != null) plan.copy(intervalKm = ov.first ?: plan.intervalKm, intervalMonths = ov.second ?: plan.intervalMonths) else plan
             out.add(part to Due.compute(plan2, car.odometer, today, last?.odometer, last?.date))
         }
-        return out.sortedWith(
+        val sorted = out.sortedWith(
             compareBy(
                 { Due.rank(Due.stateOf(it.second.kmPct) ?: Due.CHECK) },
                 { -(it.second.kmPct ?: -1) },
                 { it.first.id }
             )
         )
+        statusCache[car.id] = sorted
+        return sorted
     }
 
     fun importCatalog(uri: Uri): Boolean {
@@ -655,17 +761,10 @@ fun GarageScreen(vm: AppViewModel) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("مفيش عربية متسجلة", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         Spacer(Modifier.height(8.dp))
-                        Text("اختار عربيتك من الكتالوج، وابدأ تدخل قراءة العداد.")
                         Spacer(Modifier.height(16.dp))
                         PrimaryButton("+ إضافة عربية") { vm.go(Screen.ADD) }
                         Spacer(Modifier.height(8.dp))
                         SecondaryButton("استورد جدول صيانات") { importPicker.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/octet-stream", "*/*")) }
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "لو عندك نسخة قديمة من التطبيق، استورد ملف البيانات اللي صدّرته وهترجع زي ما كانت. ومن الترس ⚙ فوق فيه الإعدادات.",
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
             } else {
@@ -675,16 +774,7 @@ fun GarageScreen(vm: AppViewModel) {
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item { PrimaryButton("+ إضافة عربية") { vm.go(Screen.ADD) } }
-                    if (vm.cars.size > 1) {
-                        item {
-                            Text(
-                                "عندك ${vm.cars.size} عربيات — دوس على أي عربية تشوف قطعها وسجلها وعدادها لوحدها.",
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    items(vm.cars) { car -> CarCard(vm, car) }
+                    items(vm.cars, key = { it.id }) { car -> CarCard(vm, car) }
                 }
             }
         }
@@ -693,7 +783,7 @@ fun GarageScreen(vm: AppViewModel) {
 
 @Composable
 private fun CarCard(vm: AppViewModel, car: Car) {
-    val statuses = remember(vm.dbRev, vm.catalog, car.id) { vm.statuses(car) }
+    val statuses = remember(vm.dbRev, vm.catalog.version, car.id) { vm.statuses(car) }
     val urgent = statuses.filter { it.second.state != Due.FAR }.take(3)
     Card(
         Modifier.fillMaxWidth().clickable { vm.open(car.id) },
@@ -737,81 +827,90 @@ fun CarScreen(vm: AppViewModel) {
     }
     var editOdo by remember { mutableStateOf(vm.takeOdoRequest()) }
     var recordPart by remember { mutableStateOf<Part?>(null) }
-    var baselinePart by remember { mutableStateOf<Part?>(null) }
+    var dataPart by remember { mutableStateOf<Part?>(null) }
     var addPart by remember { mutableStateOf(false) }
     var confirmDeleteCar by remember { mutableStateOf(false) }
     var renamePart by remember { mutableStateOf<Part?>(null) }
-    var confirmHide by remember { mutableStateOf<Part?>(null) }
+    var deletePart by remember { mutableStateOf<Part?>(null) }
     var intervalPart by remember { mutableStateOf<Part?>(null) }
-    val statuses = remember(vm.dbRev, vm.catalog, car.id) { vm.statuses(car) }
-    val ownPlan = vm.catalog.hasOwnPlan(car.catalogCarId)
+    var chooseParts by remember(car.id, vm.dbRev) { mutableStateOf(vm.needsPartChoice(car.id)) }
+    val statuses = remember(vm.dbRev, vm.catalog.version, car.id) { vm.statuses(car) }
+
+    val scrollBehavior = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+        rememberTopAppBarState()
+    )
 
     Scaffold(
-        topBar = { Bar(car.title(), vm, "السجل") { vm.go(Screen.HISTORY) } }
-    ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad)) {
-            Card(Modifier.fillMaxWidth().padding(12.dp)) {
-                Column(Modifier.padding(14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        BrandLogo(car.brandAr, vm.brandEn(car), 34.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text(car.title(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            LargeTopAppBar(
+                title = {
+                    Column {
+                        Text(car.title(), fontWeight = FontWeight.Bold)
+                        Text("${Due.num(car.odometer)} كم", fontSize = 13.sp)
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Text("قراءة العداد الحالية", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("${Due.num(car.odometer)} كم", fontWeight = FontWeight.Bold, fontSize = 26.sp)
-                    Spacer(Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { editOdo = true }) { Text("تعديل قراءة العداد") }
-                    TextButton(onClick = { confirmDeleteCar = true }) {
-                        Text("حذف العربية", color = MaterialTheme.colorScheme.error)
-                    }
-                    }
-                    Text(
-                        "اللون على حسب نسبة الاستهلاك: أخضر أقل من 40% · أصفر 40–90% · أحمر 90–100% · أسود عدّى 100%",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    TextButton(onClick = { addPart = true }) { Text("إضافة المزيد") }
-                    if (!ownPlan) {
-                        Text(
-                            "الجدول المستخدم جدول عام تقديري (عربيتك لسه مش في الكتالوج). عدّله أو استنى كتالوجها.",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                vm.lastHidden?.let { (carId, _, name) ->
-                    if (carId == car.id) {
-                        item {
-                            Card(Modifier.fillMaxWidth()) {
-                                Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text("اتشالت: $name", Modifier.weight(1f), fontSize = 13.sp)
-                                    TextButton(onClick = { vm.undoHide() }) { Text("تراجع") }
-                                }
-                            }
+                },
+                navigationIcon = {
+                    TextButton(onClick = { vm.back() }) { Text("رجوع") }
+                },
+                actions = {
+                    TextButton(onClick = { vm.openHistory(null) }) { Text("السجل") }
+                    var menu by remember { mutableStateOf(false) }
+                    Box {
+                        TextButton(onClick = { menu = true }) { Text("⋮", fontSize = 20.sp) }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text("تعديل العداد") },
+                                onClick = { menu = false; editOdo = true }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("حذف العربية", color = MaterialTheme.colorScheme.error) },
+                                onClick = { menu = false; confirmDeleteCar = true }
+                            )
                         }
                     }
-                }
-                items(statuses) { (part, st) ->
-                    PartRow(
-                        part, st, car.odometer,
-                        onClick = { vm.lastPartName = part.nameAr; recordPart = part },
-                        onBaseline = { baselinePart = part },
-                        onRename = { renamePart = part },
-                        onHide = { confirmHide = part },
-                        onInterval = { intervalPart = part }
-                    )
-                }
+                },
+                scrollBehavior = scrollBehavior,
+                // لازم scrolledContainerColor كمان: من غيرها Material3 بتحوّل لون البار لسطح فاتح
+                // أول ما تسكرول والنص بيفضل أبيض، فيطلع باهت ومش مقروء. البار هنا صريح في الحالتين.
+                colors = androidx.compose.material3.TopAppBarDefaults.largeTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    scrolledContainerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                text = { Text("إضافة قطعة") },
+                icon = { Text("+", fontSize = 20.sp) },
+                onClick = { addPart = true }
+            )
+        }
+    ) { pad ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(pad),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            items(statuses, key = { it.first.id }) { (part, st) ->
+                PartRow(
+                    part = part,
+                    st = st,
+                    onOpen = { dataPart = part },
+                    onRecord = { vm.lastPartName = part.nameAr; recordPart = part },
+                    onRename = { renamePart = part },
+                    onInterval = { intervalPart = part },
+                    onDelete = { deletePart = part }
+                )
             }
         }
+    }
+
+    if (chooseParts) {
+        PartChooserDialog(vm, car) { chooseParts = false }
     }
 
     if (editOdo) {
@@ -828,19 +927,22 @@ fun CarScreen(vm: AppViewModel) {
     }
 
     recordPart?.let { part ->
-        RecordDialog(
-            vm = vm,
-            car = car,
-            part = part,
-            onDismiss = { recordPart = null }
-        )
+        RecordDialog(vm = vm, car = car, part = part, onDismiss = { recordPart = null })
+    }
+
+    dataPart?.let { part ->
+        PartDataDialog(vm = vm, car = car, part = part, onDismiss = { dataPart = null })
+    }
+
+    if (addPart) {
+        AddPartDialog(vm, car, onDismiss = { addPart = false })
     }
 
     if (confirmDeleteCar) {
         AlertDialog(
             onDismissRequest = { confirmDeleteCar = false },
             title = { Text("حذف العربية؟") },
-            text = { Text("هتتشال العربية «${car.title()}» وكل سجل الصيانة بتاعها. مش هيبقى فيه رجوع بعد التأكيد.") },
+            text = { Text("هتتشال «${car.title()}» وكل سجلها. مفيش رجوع.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDeleteCar = false
@@ -851,18 +953,18 @@ fun CarScreen(vm: AppViewModel) {
         )
     }
 
-    confirmHide?.let { part ->
+    deletePart?.let { part ->
         AlertDialog(
-            onDismissRequest = { confirmHide = null },
-            title = { Text("تشيل القطعة من القايمة؟") },
-            text = { Text("«${part.nameAr}» هتختفي من قايمة عربيتك. تقدر ترجّعها بالتراجع أو من الإعدادات.") },
+            onDismissRequest = { deletePart = null },
+            title = { Text("حذف ${part.nameAr}؟") },
+            text = { Text("هتتشال من القايمة. مفيش رجوع.") },
             confirmButton = {
                 TextButton(onClick = {
                     vm.hidePart(car, part.id, part.nameAr)
-                    confirmHide = null
-                }) { Text("شيلها", color = MaterialTheme.colorScheme.error) }
+                    deletePart = null
+                }) { Text("احذف", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmHide = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { deletePart = null }) { Text("إلغاء") } }
         )
     }
 
@@ -882,7 +984,7 @@ fun CarScreen(vm: AppViewModel) {
     renamePart?.let { part ->
         TextDialog(
             title = "اسم القطعة",
-            label = "الاسم اللي يظهر في التطبيق",
+            label = "الاسم",
             initial = part.nameAr,
             onDismiss = { renamePart = null },
             onSave = { name ->
@@ -891,113 +993,67 @@ fun CarScreen(vm: AppViewModel) {
             }
         )
     }
-
-    if (addPart) {
-        AddPartDialog(vm, car, onDismiss = { addPart = false })
-    }
-
-    baselinePart?.let { part ->
-        BaselineDialog(
-            vm = vm,
-            car = car,
-            part = part,
-            onDismiss = { baselinePart = null },
-            onSave = { km, date ->
-                if (vm.setBaseline(car, part.id, km, date)) baselinePart = null
-            }
-        )
-    }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PartRow(
     part: Part,
     st: Due.Status,
-    odometer: Int,
-    onClick: () -> Unit,
-    onBaseline: () -> Unit,
+    onOpen: () -> Unit,
+    onRecord: () -> Unit,
     onRename: () -> Unit,
-    onHide: () -> Unit,
-    onInterval: () -> Unit
+    onInterval: () -> Unit,
+    onDelete: () -> Unit
 ) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Column(Modifier.padding(12.dp)) {
+    val stateColor = StateStyle.color(Due.stateOf(st.kmPct) ?: st.state)
+    Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+        Column(Modifier.padding(18.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(part.nameAr, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(part.nameAr, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Box(
                     Modifier
-                        .background(StateStyle.color(Due.stateOf(st.kmPct) ?: st.state).copy(alpha = 0.12f), RoundedCornerShape(8.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .background(stateColor.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
                 ) {
-                    Text(
-                        Due.pctText(st),
-                        color = StateStyle.color(Due.stateOf(st.kmPct) ?: st.state),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text(Due.pctText(st), color = stateColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(14.dp))
             val frac = ((st.kmPct ?: 0).coerceIn(0, 100)) / 100f
             LinearProgressIndicator(
                 progress = { frac },
                 modifier = Modifier.fillMaxWidth().height(8.dp),
-                color = StateStyle.color(Due.stateOf(st.kmPct) ?: Due.FAR),
-                trackColor = StateStyle.color(Due.stateOf(st.kmPct) ?: Due.FAR).copy(alpha = 0.15f)
+                color = stateColor,
+                trackColor = stateColor.copy(alpha = 0.15f)
             )
-            Spacer(Modifier.height(6.dp))
-            val age = Due.daysUntil(st.baseDate, Due.today())
-            val sinceKm = odometer - st.baseOdometer
+            Spacer(Modifier.height(14.dp))
             if (st.hasHistory) {
-                Text("آخر تغيير: ${Due.num(st.baseOdometer)} كم — ${Due.dmy(st.baseDate)}", fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    "راكبة بقالها ${if (age != null && age >= 0) "$age يوم" else "—"} · مشيت بيها ${Due.num(sinceKm)} كم",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Text("آخر تغيير: ${Due.num(st.baseOdometer)} كم — ${Due.dmy(st.baseDate)}", fontSize = 14.sp)
             } else {
-                Text("آخر تغيير مش متسجل", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("آخر تغيير مش متسجل", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             st.dueKm?.let {
-                Text("تتغير عند ${Due.num(it)} كم", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(4.dp))
+                Text("تتغير عند ${Due.num(it)} كم", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            st.dueDate?.let { due ->
-                val dateState = Due.stateOf(st.daysPct)
-                val urgent = dateState == Due.NEAR || dateState == Due.PASSED
-                Text(
-                    "تاريخ التغيير: ${Due.dmy(due)}",
-                    fontSize = 12.sp,
-                    fontWeight = if (urgent) FontWeight.Bold else FontWeight.Normal,
-                    color = if (urgent) StateStyle.color(Due.NEAR) else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            val rest = remember(st) {
+                listOf(Due.kmLine(st), Due.daysLine(st)).filter { it.isNotBlank() }.joinToString(" · ")
             }
-            Spacer(Modifier.height(2.dp))
-            val rest = listOf(Due.kmLine(st), Due.daysLine(st)).filter { it.isNotBlank() }.joinToString(" · ")
-            if (rest.isNotBlank()) Text(rest, fontSize = 13.sp)
-            if (st.notes.isNotBlank() || st.confidence == "estimated") {
-                var showNote by remember { mutableStateOf(false) }
-                TextButton(
-                    onClick = { showNote = !showNote },
-                    contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.height(28.dp)
-                ) { Text(if (showNote) "اقفل الملاحظة" else "ملاحظة", fontSize = 12.sp) }
-                if (showNote) {
-                    if (st.confidence == "estimated") {
-                        Text("فترة تقديرية (مش رقم من الشركة)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (st.notes.isNotBlank()) {
-                        Text(st.notes, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+            if (rest.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(rest, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
-            Spacer(Modifier.height(10.dp))
-            PrimaryButton("سجّل صيانة", onClick = onClick)
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("آخر تغيير", onClick = onBaseline)
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SecondaryButton("آخر تغيير", Modifier.weight(1f)) { onOpen() }
+                PrimaryButton("سجل صيانة", true, Modifier.weight(1f)) { onRecord() }
+            }
+            Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onInterval) { Text("تعديل الفترة", fontSize = 13.sp) }
-                TextButton(onClick = onRename) { Text("تعديل الاسم", fontSize = 13.sp) }
-                TextButton(onClick = onHide) {
+                TextButton(onClick = onInterval) { Text("الفترة", fontSize = 13.sp) }
+                TextButton(onClick = onRename) { Text("الاسم", fontSize = 13.sp) }
+                TextButton(onClick = onDelete) {
                     Text("حذف", fontSize = 13.sp, color = MaterialTheme.colorScheme.error)
                 }
             }
@@ -1040,15 +1096,19 @@ private fun NumberDialog(
 }
 
 @Composable
-private fun BaselineDialog(
-    vm: AppViewModel,
-    car: Car,
-    part: Part,
-    onDismiss: () -> Unit,
-    onSave: (Int, String) -> Unit
-) {
-    var km by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf("") }
+private fun PartDataDialog(vm: AppViewModel, car: Car, part: Part, onDismiss: () -> Unit) {
+    val rec = remember(vm.dbRev, part.id) { vm.lastService(car.id, part.id) }
+    var km by remember { mutableStateOf(rec?.odometer?.toString() ?: "") }
+    var date by remember { mutableStateOf(rec?.date ?: "") }
+    var cost by remember {
+        mutableStateOf(
+            if ((rec?.costPiastres ?: 0L) > 0L) {
+                val g = rec!!.costPiastres / 100.0
+                if (g % 1.0 == 0.0) g.toLong().toString() else String.format(java.util.Locale.US, "%.2f", g)
+            } else ""
+        )
+    }
+    var notes by remember { mutableStateOf(rec?.notes ?: "") }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val canSave = km.toIntOrNull() != null && Due.parse(date) != null
 
@@ -1061,67 +1121,82 @@ private fun BaselineDialog(
         ).show()
     }
 
+    fun save() {
+        val k = km.toIntOrNull() ?: return
+        if (Due.parse(date) == null) return
+        val cents = ((cost.toDoubleOrNull() ?: 0.0) * 100).toLong()
+        val ok = if (rec != null) vm.updateService(rec, date, k, cents, notes)
+        else vm.recordService(car, part.id, k, date, cents, notes)
+        if (ok) onDismiss()
+    }
+
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface) {
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxWidth().imePadding()) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp),
+                    Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("آخر تغيير: ${part.nameAr}", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(part.nameAr, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     TextButton(onClick = onDismiss) { Text("إلغاء") }
                 }
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    Text(
-                        "اكتب تاريخ آخر تغيير وقراءة العداد وقتها. من الاتنين دول التطبيق بيحسب الميعاد الجاي.",
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Column(Modifier.fillMaxWidth()) {
-                        Text("تاريخ آخر تغيير", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(4.dp))
-                        androidx.compose.material3.OutlinedCard(
-                            onClick = { openCalendar() },
-                            shape = RoundedCornerShape(4.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    if (date.isBlank()) "اختار التاريخ" else date,
-                                    Modifier.weight(1f),
-                                    fontSize = 16.sp,
-                                    color = if (date.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-                                )
-                                Text("📅", fontSize = 18.sp)
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
+                Column(
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)
+                ) {
                     OutlinedTextField(
                         value = km,
                         onValueChange = { km = it.filter { ch -> ch.isDigit() } },
-                        label = { Text("قراءة العداد وقت آخر تغيير (كم)") },
+                        label = { Text("قراءة العداد") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Text(
-                        "العداد الحالي: ${Due.num(car.odometer)} كم",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    PrimaryButton("حفظ", enabled = canSave) {
-                        km.toIntOrNull()?.let { onSave(it, date) }
+                    Spacer(Modifier.height(12.dp))
+                    Text("التاريخ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                    androidx.compose.material3.OutlinedCard(
+                        onClick = { openCalendar() },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                if (date.isBlank()) "اختار التاريخ" else date,
+                                Modifier.weight(1f),
+                                fontSize = 16.sp,
+                                color = if (date.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+                            )
+                            Text("📅", fontSize = 18.sp)
+                        }
                     }
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = cost,
+                        onValueChange = { cost = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                        label = { Text("التكلفة (جنيه)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = notes,
+                        onValueChange = { notes = it },
+                        label = { Text("ملاحظات") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    PrimaryButton("حفظ", enabled = canSave) { save() }
                     Spacer(Modifier.height(8.dp))
-                    SecondaryButton("إلغاء") { onDismiss() }
-                    Spacer(Modifier.height(16.dp))
+                    SecondaryButton("سجل القطعة") {
+                        onDismiss()
+                        vm.openHistory(part.id)
+                    }
+                    Spacer(Modifier.height(18.dp))
                 }
             }
         }
@@ -1336,60 +1411,124 @@ fun AddCarScreen(vm: AppViewModel) {
     var brand by remember { mutableStateOf("") }
     var model by remember { mutableStateOf("") }
     var variant by remember { mutableStateOf<CatalogCar?>(null) }
+    var typedModel by remember { mutableStateOf("") }
+    var typedBrand by remember { mutableStateOf("") }
     var km by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf("") }
+    var custom by remember { mutableStateOf(false) }
+
+    val catalogModels = remember(brand) { if (brand.isBlank()) emptyList() else vm.catalog.models(brand) }
+    val showTyped = custom || brand == Brands.OTHER || (brand.isNotBlank() && catalogModels.isEmpty())
 
     Scaffold(topBar = { Bar("ضيف عربيتك", vm) }) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(12.dp)) {
-            if (vm.catalog.cars.isEmpty()) {
-                Text("الكتالوج فاضي. استورد كتالوج من الإعدادات الأول.")
-                return@Column
-            }
-            if (brand.isBlank()) {
-                Text("اختار الماركة", fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                for (b in vm.catalog.brands()) {
-                    PickRow(b) { brand = b }
+        Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp)) {
+            when {
+                brand.isBlank() -> {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        label = { Text("دوّر على الماركة") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    val list = if (query.isBlank()) Brands.picker
+                    else Brands.picker.filter { it.contains(query.trim()) } + if (query.isNotBlank() && Brands.OTHER.contains(query.trim())) listOf(Brands.OTHER) else emptyList()
+                    for (b in list.distinct()) {
+                        PickRow(b) {
+                            brand = b
+                            custom = b == Brands.OTHER
+                        }
+                    }
                 }
-            } else if (model.isBlank()) {
-                Text("الماركة: $brand", fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                for (m in vm.catalog.models(brand)) {
-                    PickRow(m) { model = m }
+
+                showTyped -> {
+                    Text(if (brand == Brands.OTHER) "عربيتك" else brand, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Spacer(Modifier.height(14.dp))
+                    if (brand == Brands.OTHER) {
+                        OutlinedTextField(
+                            value = typedBrand,
+                            onValueChange = { typedBrand = it },
+                            label = { Text("الماركة") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(12.dp))
+                    }
+                    OutlinedTextField(
+                        value = typedModel,
+                        onValueChange = { typedModel = it },
+                        label = { Text("الموديل") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = km,
+                        onValueChange = { km = it.filter { ch -> ch.isDigit() } },
+                        label = { Text("قراءة العداد (كم)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(20.dp))
+                    val b = if (brand == Brands.OTHER) typedBrand.trim() else brand
+                    val m = typedModel.trim()
+                    PrimaryButton("تم — ضيف العربية", enabled = b.isNotBlank() && m.isNotBlank() && km.toIntOrNull() != null) {
+                        val k = km.toIntOrNull()
+                        if (k != null) vm.addCustomCar(b, m, k)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    SecondaryButton("رجوع") {
+                        brand = ""
+                        custom = false
+                        typedBrand = ""
+                        typedModel = ""
+                    }
                 }
-                Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { brand = "" }) { Text("غيّر الماركة") }
-            } else if (variant == null) {
-                Text("$brand $model", fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                for (v in vm.catalog.variants(brand, model)) {
-                    PickRow(v.sub()) { variant = v }
+
+                variant == null && model.isBlank() -> {
+                    Text("الماركة: $brand", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Spacer(Modifier.height(14.dp))
+                    for (m in catalogModels) {
+                        PickRow(m) { model = m }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    SecondaryButton("عربيتي مش في القايمة") { custom = true }
+                    Spacer(Modifier.height(10.dp))
+                    TextButton(onClick = { brand = "" }) { Text("غيّر الماركة") }
                 }
-                Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { model = "" }) { Text("غيّر الموديل") }
-            } else {
-                val v = variant!!
-                Text("${v.title()} — ${v.sub()}", fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = km,
-                    onValueChange = { km = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("قراءة العداد الحالية (كم)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "لو عربيتك مش موجودة بالظبط، اختار أقرب نسخة لها. التطبيق هيمشي على الجدول العام التقديري لحد ما كتالوجها يوصل.",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(16.dp))
-                PrimaryButton("تم — ضيف العربية", enabled = km.toIntOrNull() != null) {
-                    val k = km.toIntOrNull()
-                    if (k != null) vm.addCar(v, k, "")
+
+                variant == null -> {
+                    Text("$brand $model", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Spacer(Modifier.height(14.dp))
+                    for (v in vm.catalog.variants(brand, model)) {
+                        PickRow(v.sub()) { variant = v }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    TextButton(onClick = { model = "" }) { Text("غيّر الموديل") }
                 }
-                Spacer(Modifier.height(8.dp))
-                SecondaryButton("رجوع للاختيار") { variant = null }
+
+                else -> {
+                    val v = variant!!
+                    Text("${v.title()} — ${v.sub()}", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Spacer(Modifier.height(14.dp))
+                    OutlinedTextField(
+                        value = km,
+                        onValueChange = { km = it.filter { ch -> ch.isDigit() } },
+                        label = { Text("قراءة العداد (كم)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(20.dp))
+                    PrimaryButton("تم — ضيف العربية", enabled = km.toIntOrNull() != null) {
+                        val k = km.toIntOrNull()
+                        if (k != null) vm.addCar(v, k, "")
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    SecondaryButton("رجوع") { variant = null }
+                }
             }
         }
     }
@@ -1441,22 +1580,22 @@ fun BrandLogo(brandAr: String, brandEn: String, size: Dp = 30.dp) {
 }
 
 @Composable
-fun PrimaryButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+fun PrimaryButton(text: String, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.fillMaxWidth().height(52.dp)
+        modifier = modifier.fillMaxWidth().height(52.dp)
     ) { Text(text, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
 }
 
 @Composable
-fun SecondaryButton(text: String, onClick: () -> Unit) {
+fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-        modifier = Modifier.fillMaxWidth().height(52.dp)
+        modifier = modifier.fillMaxWidth().height(52.dp)
     ) { Text(text, fontSize = 16.sp) }
 }
 
@@ -1500,11 +1639,6 @@ private fun AddPartDialog(vm: AppViewModel, car: Car, onDismiss: () -> Unit) {
                     singleLine = true
                 )
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    "القطعة بتتحسب وتتلون زي باقي القطع، وأول ميعاد ليها من قراءة العداد الحالية.",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         },
         confirmButton = {
@@ -1620,8 +1754,7 @@ fun AboutScreen(vm: AppViewModel) {
             Text("$versionName ($versionCode)", fontSize = 14.sp)
             Spacer(Modifier.height(16.dp))
             Text(
-                "أرقام فترات الصيانة في الكتالوج تقديرية ومحتاجة تأكيد من كتالوج الوكيل، " +
-                    "والتطبيق مش تابع لأي وكيل أو مصنّع.",
+                "فترات الصيانة تقديرية.",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1633,27 +1766,81 @@ fun AboutScreen(vm: AppViewModel) {
 @Composable
 fun HistoryScreen(vm: AppViewModel) {
     val car = vm.car()
-    Scaffold(topBar = { Bar("سجل الصيانة", vm) }) { pad ->
-        val list = remember(vm.dbRev, car?.id) { car?.let { vm.services(it.id) } ?: emptyList() }
+    val partId = vm.historyPartId
+    val title = if (partId != null && car != null) vm.partName(car.id, partId) else "سجل الصيانة"
+    Scaffold(topBar = { Bar(title, vm) }) { pad ->
+        val list = remember(vm.dbRev, car?.id, partId) {
+            (car?.let { vm.services(it.id) } ?: emptyList()).filter { partId == null || it.partId == partId }
+        }
+        // خريطة الأسماء بتتبني مرة واحدة؛ قبل كده كل صف كان بيسأل القاعدة عن اسم القطعة.
+        val names = remember(vm.dbRev, car?.id) { car?.let { vm.partNames(it.id) } ?: emptyMap() }
         if (list.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
-                Text("مفيش صيانات مسجلة لسه")
+                Text("مفيش صيانات مسجلة")
             }
             return@Scaffold
         }
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(list) { s ->
+            items(list, key = { it.id }) { s ->
                 Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(vm.partName(s.carId, s.partId), fontWeight = FontWeight.Bold)
-                        Text("${s.date} · ${Due.num(s.odometer)} كم", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (s.costPiastres > 0) Text("التكلفة: ${Due.num((s.costPiastres / 100).toInt())} جنيه", fontSize = 13.sp)
-                        if (s.notes.isNotBlank()) Text(s.notes, fontSize = 12.sp)
+                    Column(Modifier.padding(16.dp)) {
+                        Text(names[s.partId] ?: s.partId, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Spacer(Modifier.height(6.dp))
+                        Text("${Due.dmy(s.date)} · ${Due.num(s.odometer)} كم", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (s.costPiastres > 0) Text("${Due.num((s.costPiastres / 100).toInt())} جنيه", fontSize = 14.sp)
+                        if (s.notes.isNotBlank()) Text(s.notes, fontSize = 13.sp)
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PartChooserDialog(vm: AppViewModel, car: Car, onDone: () -> Unit) {
+    val plan = remember(car.catalogCarId, vm.catalog.version) { vm.catalog.planFor(car.catalogCarId) }
+    val planNames = remember(plan) { plan.associate { it.partId to (vm.catalog.part(it.partId)?.nameAr ?: it.partId) } }
+    var selected by remember { mutableStateOf(plan.map { it.partId }.toSet()) }
+    Dialog(onDismissRequest = {}) {
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.fillMaxWidth().padding(18.dp)) {
+                Text("قطع ${car.title()}", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SecondaryButton("الكل", Modifier.weight(1f)) { selected = plan.map { it.partId }.toSet() }
+                    SecondaryButton("مفيش", Modifier.weight(1f)) { selected = emptySet() }
+                }
+                Spacer(Modifier.height(10.dp))
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+                    items(plan, key = { it.partId }) { p ->
+                        val name = planNames[p.partId] ?: p.partId
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .clickable {
+                                    selected = if (selected.contains(p.partId)) selected - p.partId else selected + p.partId
+                                }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = selected.contains(p.partId),
+                                onCheckedChange = { on ->
+                                    selected = if (on) selected + p.partId else selected - p.partId
+                                }
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(name, fontSize = 15.sp)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                PrimaryButton("تمام") {
+                    vm.setPartSelection(car, selected)
+                    onDone()
                 }
             }
         }
@@ -1776,20 +1963,12 @@ fun SettingsScreen(vm: AppViewModel) {
                     vm.say("اتحفظ التذكير")
                 }
             }) { Text("احفظ التذكير") }
-            Text(
-                "التنبيه بيوصل حتى لو الجهاز نايم. لو مش واصل خالص، شيل التطبيق من «تحسين البطارية» في إعدادات الموبايل.",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+
             if (!com.sayyanaty.app.notify.Reminders.canExact(ctx)) {
                 TextButton(onClick = { com.sayyanaty.app.notify.Reminders.requestExact(ctx) }) {
                     Text("اسمح بالتنبيهات الدقيقة")
                 }
-                Text(
-                    "من غير الإذن ده التنبيه بييجي متأخر شوية. بالإذن بييجي في نفس الدقيقة.",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+
             }
             Spacer(Modifier.height(20.dp))
             Text("العربيات", fontWeight = FontWeight.Bold, fontSize = 17.sp)
@@ -1829,7 +2008,7 @@ fun SettingsScreen(vm: AppViewModel) {
                 AlertDialog(
                     onDismissRequest = { delCar = null },
                     title = { Text("حذف العربية؟") },
-                    text = { Text("هتتشال «${c.title()}» وكل سجل الصيانة بتاعها.") },
+                    text = { Text("هتتشال «${c.title()}» وكل سجلها.") },
                     confirmButton = {
                         TextButton(onClick = {
                             delCar = null
@@ -1843,7 +2022,7 @@ fun SettingsScreen(vm: AppViewModel) {
             Spacer(Modifier.height(20.dp))
             Text("النسخة الاحتياطية", fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Spacer(Modifier.height(6.dp))
-            Text("ملف Excel فيه بيانات العربية والقطع وسجل الصيانات. تبعته لنفسك على واتساب أو إيميل وتحتفظ بيه.", fontSize = 13.sp)
+
             Spacer(Modifier.height(10.dp))
             PrimaryButton("تصدير البيانات") {
                 if (vm.cars.isEmpty()) vm.say("مفيش عربية تتصدّر") else doExport(null)
@@ -1852,11 +2031,7 @@ fun SettingsScreen(vm: AppViewModel) {
             SecondaryButton("استورد جدول صيانات") { importPicker.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/octet-stream", "*/*")) }
             Spacer(Modifier.height(14.dp))
             SecondaryButton("نزّل نموذج فاضي") { doExportTemplate() }
-            Text(
-                "نموذج Excel فاضي بنفس ترتيب ملف الاستيراد، فيه ورقة «تعليمات» وصفوف مثال. ابعته لأي حد يملا بيانات عربيته ويرجّعهلك أو يستورده بنفسه من التطبيق.",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Spacer(Modifier.height(6.dp))
 
             if (pickCarForExport) {
                 AlertDialog(
@@ -1903,33 +2078,12 @@ fun SettingsScreen(vm: AppViewModel) {
                 )
             }
 
-            val hiddenParts = vm.hiddenList()
-            if (hiddenParts.isNotEmpty()) {
-                Spacer(Modifier.height(20.dp))
-                Text("قطع شلتها من القوايم", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Spacer(Modifier.height(6.dp))
-                Text("الحذف دائم ومش بيرجع لوحده لو الكتالوج اتحدّث. لو غيرت رأيك ارجعها من هنا.", fontSize = 13.sp)
-                Spacer(Modifier.height(8.dp))
-                for (h in hiddenParts) {
-                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(h.name, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text(h.carTitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        TextButton(onClick = { vm.restorePart(h.carId, h.partId) }) { Text("رجّع") }
-                    }
-                }
-            }
             Spacer(Modifier.height(20.dp))
             Text("عن التطبيق", fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Spacer(Modifier.height(6.dp))
             SecondaryButton("عن المطور والتطبيق") { vm.go(Screen.ABOUT) }
             Spacer(Modifier.height(6.dp))
-            Text(
-                "صياناتي بيساعد صاحب العربية يتابع مواعيد تغيير القطع بالكيلومتر والشهور. " +
-                    "الكتالوج بيانات مرجعية، والمواعيد اللي معلمة «تقديري» محتاجة تأكيد من كتالوج العربية.",
-                fontSize = 13.sp
-            )
+
         }
     }
 }

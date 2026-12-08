@@ -101,6 +101,32 @@ class Repo(context: Context) {
         }
     }
 
+    /** نفس نتيجة lastService لكل قطعة، بس باستعلام واحد بدل استعلام لكل قطعة. */
+    fun lastServices(carId: Long): Map<String, ServiceRecord> {
+        val rows = ArrayList<ServiceRecord>()
+        db.rawQuery(
+            "SELECT id, car_id, part_id, date, odometer, cost_piastres, notes, created_at FROM services " +
+                "WHERE car_id=? ORDER BY odometer DESC, date DESC, id DESC",
+            arrayOf(carId.toString())
+        ).use { c ->
+            while (c.moveToNext()) {
+                rows.add(
+                    ServiceRecord(
+                        id = c.getLong(0),
+                        carId = c.getLong(1),
+                        partId = c.getString(2) ?: "",
+                        date = c.getString(3) ?: "",
+                        odometer = c.getInt(4),
+                        costPiastres = c.getLong(5),
+                        notes = c.getString(6) ?: "",
+                        createdAt = c.getLong(7)
+                    )
+                )
+            }
+        }
+        return LastByPart.pick(rows)
+    }
+
     fun addService(s: ServiceRecord): Long {
         val v = ContentValues()
         v.put("car_id", s.carId)
@@ -115,6 +141,15 @@ class Repo(context: Context) {
 
     fun deleteServices(carId: Long) {
         db.delete("services", "car_id=?", arrayOf(carId.toString()))
+    }
+
+    fun updateService(id: Long, date: String, odometer: Int, costPiastres: Long, notes: String): Boolean {
+        val v = ContentValues()
+        v.put("date", date)
+        v.put("odometer", odometer)
+        v.put("cost_piastres", costPiastres)
+        v.put("notes", notes)
+        return db.update("services", v, "id=?", arrayOf(id.toString())) > 0
     }
 
     fun deleteService(id: Long) {
