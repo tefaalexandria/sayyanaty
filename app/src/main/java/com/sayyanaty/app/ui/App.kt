@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import com.sayyanaty.app.update.Release
 import com.sayyanaty.app.update.Update
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -105,10 +106,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var lastPartName: String by mutableStateOf("")
     // مفيش رسالة متخزنة: كل رسالة بتظهر كـToast لحظة حدوثها وخلاص، فمش بتنط لشاشة تانية.
 
-    /** النسخة الأحدث اللي على جيت هاب (لو فيه)، وبتظهر للمستخدم رسالة تحديث. */
-    var updateTag: String? by mutableStateOf(null)
+    /** نسخة أحدث متاحة على جيت هاب (لو فيه) — بيظهر شريط تحديث في أعلى الشاشة. */
+    var updateRelease: Release? by mutableStateOf(null)
         private set
-    private var updateChecked = false
+    var updateBusy: Boolean by mutableStateOf(false)
+        private set
+    var updateNote: String by mutableStateOf("")
+        private set
 
     fun appVersionName(): String = try {
         val app = getApplication<Application>()
@@ -117,24 +121,40 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ""
     }
 
+    private fun online(): Boolean = try {
+        val cm = getApplication<Application>()
+            .getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        val n = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(n) ?: return false
+        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    } catch (e: Throwable) {
+        true
+    }
+
     /**
-     * فحص التحديث من GitHub Releases في الخلفية.
-     * التلقائي بيسكت خالص لو مفيش شبكة أو مفيش جديد؛ اليدوي (manual) بيقول النتيجة.
-     * مفيش تحميل ولا تثبيت تلقائي — الزرار بيفتح صفحة الريلز في المتصفح.
+     * فحص التحديث من GitHub Releases.
+     * التلقائي: مرة كل نص ساعة بالكتير، على ثريد لوحده، وبس لو فيه نت، وبيسكت تمامًا لو فشل.
+     * اليدوي (من صفحة عن التطبيق) بيتخطى المدة ويقول النتيجة.
      */
     fun checkUpdate(manual: Boolean = false) {
-        if (!manual && updateChecked) return
-        updateChecked = true
+        val now = System.currentTimeMillis()
+        val last = repo.meta("update_checked_at")?.toLongOrNull() ?: 0L
+        if (!manual && now - last < Update.MIN_GAP_MS) return
+        if (!online()) {
+            if (manual) say("مفيش نت دلوقتي")
+            return
+        }
+        repo.setMeta("update_checked_at", now.toString())
         val current = appVersionName()
         Thread {
-            val tag = Update.fetchLatestTag()
-            val newer = Update.newerThanCurrent(current, tag)
+            val rel = Update.fetchLatest()
+            val newer = if (rel != null && Update.isNewer(current, rel.tag)) rel else null
             Handler(Looper.getMainLooper()).post {
-                if (newer != null) updateTag = newer
+                updateRelease = newer
                 if (manual) say(
                     when {
-                        newer != null -> "فيه نسخة جديدة $newer"
-                        tag == null -> "مش قادر أوصل للشبكة، جرّب تاني بعدين"
+                        newer != null -> "فيه نسخة جديدة ${newer.version}"
+                        rel == null -> "مش قادر أوصل لجيت هاب، جرّب تاني بعدين"
                         else -> "إنت على آخر نسخة ($current)"
                     }
                 )
@@ -143,7 +163,61 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun dismissUpdate() {
-        updateTag = null
+        updateRelease = null
+    }
+
+    /** بينزّل الـAPK، بيتحقق من الـsha256، وبعدها بيفتح مثبّت أندرويد. */
+    fun startUpdate() {
+        val rel = updateRelease ?: return
+        if (updateBusy) return
+        val app = getApplication<Application>()
+        updateBusy = true
+        updateNote = "بنزّل النسخة ${rel.version}…"
+        Thread {
+            val dir = java.io.File(app.cacheDir, "exports").apply { mkdirs() }
+            val f = java.io.File(dir, "sayyanaty-${rel.version}.apk")
+            var failure: String? = null
+            try {
+                if (f.exists()) f.delete()
+                val n = Update.download(rel.apkUrl, f)
+                if (n <= 0L) {
+                    failure = "التنزيل فشل"
+                } else if (rel.sha256 != null && !Update.sha256Hex(f).equals(rel.sha256, ignoreCase = true)) {
+                    failure = "الملف اللي نزل مش مطابق للبصمة"
+                }
+            } catch (e: Throwable) {
+                failure = "التنزيل فشل"
+            }
+            Handler(Looper.getMainLooper()).post {
+                updateBusy = false
+                updateNote = ""
+                val bad = failure
+                if (bad != null) {
+                    try {
+                        f.delete()
+                    } catch (e: Throwable) {
+                        // مفيش حاجة تتعمل
+                    }
+                    say("$bad — جرّب تاني بعدين")
+                } else {
+                    installApk(app, f)
+                }
+            }
+        }.apply { isDaemon = true }.start()
+    }
+
+    private fun installApk(app: Application, f: java.io.File) {
+        try {
+            val uri = androidx.core.content.FileProvider.getUriForFile(app, app.packageName + ".fileprovider", f)
+            val i = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            app.startActivity(i)
+        } catch (e: Throwable) {
+            say("مش قادر أفتح المثبّت. جرّب تحدّث من صفحة التحديثات.")
+        }
     }
 
     /** كل كتابة في القاعدة بتزوّد الرقم ده، والشاشات بتقرأ بيه فبتبني نفسها من جديد. */
@@ -731,30 +805,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 @Composable
 fun AppRoot(vm: AppViewModel) {
     BackHandler(enabled = vm.screen != Screen.GARAGE) { vm.back() }
-    val updateCtx = androidx.compose.ui.platform.LocalContext.current
-    vm.updateTag?.let { tag ->
-        AlertDialog(
-            onDismissRequest = { vm.dismissUpdate() },
-            title = { Text("فيه نسخة جديدة $tag") },
-            text = { Text("النسخة اللي عندك قديمة. تقدر تنزّل الجديدة من صفحة التحديثات في المتصفح.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.dismissUpdate()
-                    if (!openUrl(updateCtx, Update.RELEASES)) vm.say("مفيش متصفح على الجهاز")
-                }) { Text("تحميل") }
-            },
-            dismissButton = {
-                TextButton(onClick = { vm.dismissUpdate() }) { Text("لاحقًا") }
+    Column(Modifier.fillMaxSize()) {
+        // شريط تحديث اختياري: بيظهر بس لما يكون فيه نسخة أحدث، والمستخدم هو اللي يقرر.
+        vm.updateRelease?.let { rel ->
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        if (vm.updateBusy) vm.updateNote.ifBlank { "بنزّل النسخة الجديدة…" }
+                        else "فيه نسخة جديدة ${rel.version} — دوس تحديث",
+                        modifier = Modifier.weight(1f),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    if (!vm.updateBusy) {
+                        TextButton(onClick = { vm.startUpdate() }) { Text("تحديث") }
+                        TextButton(onClick = { vm.dismissUpdate() }) { Text("لاحقًا") }
+                    }
+                }
             }
-        )
-    }
-    when (vm.screen) {
-        Screen.GARAGE -> GarageScreen(vm)
-        Screen.CAR -> CarScreen(vm)
-        Screen.ADD -> AddCarScreen(vm)
-        Screen.HISTORY -> HistoryScreen(vm)
-        Screen.SETTINGS -> SettingsScreen(vm)
-        Screen.ABOUT -> AboutScreen(vm)
+        }
+        Box(Modifier.weight(1f)) {
+            when (vm.screen) {
+                Screen.GARAGE -> GarageScreen(vm)
+                Screen.CAR -> CarScreen(vm)
+                Screen.ADD -> AddCarScreen(vm)
+                Screen.HISTORY -> HistoryScreen(vm)
+                Screen.SETTINGS -> SettingsScreen(vm)
+                Screen.ABOUT -> AboutScreen(vm)
+            }
+        }
     }
 }
 
@@ -1751,6 +1834,9 @@ private fun AddPartDialog(vm: AppViewModel, car: Car, onDismiss: () -> Unit) {
  * بدل ما تحط بيانات من عندنا.
  */
 object Contact {
+    const val OFFICE = "مكتب أحمد توفيق للمحاسبة"
+    const val SITE = "https://tawfikoffice.pages.dev"
+    const val REPO = "https://github.com/tefaalexandria/sayyanaty"
     const val NAME = "أحمد توفيق"
     const val EMAIL = "ebnalex@gmail.com"
     const val PHONE = "01270180195"
@@ -1822,9 +1908,13 @@ fun AboutScreen(vm: AppViewModel) {
             Text("متابعة صيانات العربية بالكيلومتر والشهور", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
 
-            Text("المطور", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text("المكتب", fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Spacer(Modifier.height(6.dp))
-            Text(Contact.NAME, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(Contact.OFFICE, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Spacer(Modifier.height(10.dp))
+            SecondaryButton("موقع المكتب") { open(Contact.SITE) }
+            Spacer(Modifier.height(8.dp))
+            SecondaryButton("السورس على GitHub") { open(Contact.REPO) }
             Spacer(Modifier.height(16.dp))
 
             Text("تواصل", fontWeight = FontWeight.Bold, fontSize = 17.sp)

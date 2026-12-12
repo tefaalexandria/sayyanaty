@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- فحص التحديثات من GitHub Releases (قراءة tag_name بس). مفيش تحميل ولا تثبيت تلقائي. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- التحديث من جوه التطبيق: تنزيل الـAPK وفتح مثبّت أندرويد بموافقة المستخدم. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- مفيش إعلانات في التطبيق، فمش محتاجين معرّف الإعلانات بتاع جوجل. الإحصائيات شغالة من غيره. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 

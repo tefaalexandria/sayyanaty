@@ -46,4 +46,19 @@ class UpdateTest {
         assertNull(Update.newerThanCurrent("1.3.0", null))
         assertNull(Update.newerThanCurrent("1.3.0", ""))
     }
+
+    @Test
+    fun picksTheApkAsset() {
+        assertEquals(1, Update.pickApkIndex(listOf("sayyanaty-source-1.4.0.zip", "sayyanaty-1.4.0-release.apk")))
+        assertEquals(0, Update.pickApkIndex(listOf("APP.APK")))
+        assertEquals(-1, Update.pickApkIndex(listOf("a.zip", "b.txt")))
+    }
+
+    @Test
+    fun sha256MatchesKnownVector() {
+        assertEquals(
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            Update.sha256Hex("abc".toByteArray())
+        )
+    }
 }
