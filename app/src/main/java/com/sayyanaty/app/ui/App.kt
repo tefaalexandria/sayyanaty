@@ -1834,7 +1834,6 @@ private fun AddPartDialog(vm: AppViewModel, car: Car, onDismiss: () -> Unit) {
  * بدل ما تحط بيانات من عندنا.
  */
 object Contact {
-    const val OFFICE = "مكتب أحمد توفيق للمحاسبة"
     const val SITE = "https://tawfikoffice.pages.dev"
     const val REPO = "https://github.com/tefaalexandria/sayyanaty"
     const val NAME = "أحمد توفيق"
@@ -1860,86 +1859,82 @@ fun AboutScreen(vm: AppViewModel) {
     } catch (e: Throwable) {
         ""
     }
-    val versionCode = try {
-        val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
-        if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode.toInt() else @Suppress("DEPRECATION") info.versionCode
-    } catch (e: Throwable) {
-        0
-    }
 
     fun open(url: String) {
-        try {
-            ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
-        } catch (e: Throwable) {
-            vm.say("مفيش تطبيق بيفتح اللينك ده")
-        }
-    }
-
-    fun suggestionText(): String {
-        val car = vm.car()
-        val carName = car?.title() ?: "—"
-        val partName = vm.lastPartName.ifBlank { "—" }
-        return "اقتراح/تصحيح في تطبيق صياناتي\nالعربية: $carName\nالقطعة: $partName\n\nالاقتراح: "
-    }
-
-    fun openEmail(text: String) {
-        val i = android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + Contact.EMAIL))
-        i.putExtra(android.content.Intent.EXTRA_SUBJECT, "صياناتي — اقتراح/تصحيح")
-        i.putExtra(android.content.Intent.EXTRA_TEXT, text)
-        try {
-            ctx.startActivity(i)
-        } catch (e: Throwable) {
-            vm.say("مفيش تطبيق إيميل أو واتساب على الجهاز")
-        }
-    }
-
-    fun openWhatsApp(text: String) {
-        val url = "https://wa.me/" + Contact.PHONE_INTL.trimStart('+') + "?text=" + android.net.Uri.encode(text)
-        try {
-            ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
-        } catch (e: Throwable) {
-            openEmail(text)
-        }
+        if (!openUrl(ctx, url)) vm.say("مفيش تطبيق بيفتح اللينك ده")
     }
 
     Scaffold(topBar = { Bar("عن التطبيق", vm) }) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp)) {
-            Text("صياناتي", fontWeight = FontWeight.Bold, fontSize = 22.sp)
-            Text("متابعة صيانات العربية بالكيلومتر والشهور", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(16.dp))
-
-            Text("المكتب", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Spacer(Modifier.height(6.dp))
-            Text(Contact.OFFICE, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Spacer(Modifier.height(10.dp))
-            SecondaryButton("موقع المكتب") { open(Contact.SITE) }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("السورس على GitHub") { open(Contact.REPO) }
-            Spacer(Modifier.height(16.dp))
-
-            Text("تواصل", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Spacer(Modifier.height(6.dp))
-            Text("إيميل: ${Contact.EMAIL}", fontSize = 14.sp)
-            Text("تليفون/واتساب: ${Contact.PHONE}", fontSize = 14.sp)
-            Spacer(Modifier.height(10.dp))
-            PrimaryButton("اقتراحات وتعديلات") { openWhatsApp(suggestionText()) }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("ابعت إيميل") { openEmail(suggestionText()) }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("اتصل") {
-                try {
-                    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + Contact.PHONE)))
-                } catch (e: Throwable) {
-                    vm.say("مفيش تطبيق تليفون على الجهاز")
+        Column(
+            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp)
+        ) {
+            // اللوجو وفوقه/تحته اسم التطبيق ورقم الإصدار
+            Card(Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    androidx.compose.foundation.Image(
+                        painter = androidx.compose.ui.res.painterResource(com.sayyanaty.app.R.mipmap.ic_launcher),
+                        contentDescription = "صياناتي",
+                        modifier = Modifier.size(120.dp)
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text("صياناتي", fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "الإصدار $versionName",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
-            Spacer(Modifier.height(16.dp))
 
-            Text("الإصدار", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Spacer(Modifier.height(6.dp))
-            Text("$versionName ($versionCode)", fontSize = 14.sp)
-            Spacer(Modifier.height(10.dp))
-            PrimaryButton("ابحث عن تحديث") { vm.checkUpdate(manual = true) }
+            Spacer(Modifier.height(12.dp))
+
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    AboutRow("تصميم", "المحاسب القانوني أحمد توفيق")
+                    AboutSeparator()
+                    AboutRow("المكان", "الإسكندرية")
+                    AboutSeparator()
+                    AboutRow("موبايل", Contact.PHONE)
+                    AboutSeparator()
+                    AboutRow("الإيميل", Contact.EMAIL)
+                    AboutSeparator()
+                    AboutRow("GitHub", "tefaalexandria/sayyanaty") { open(Contact.REPO) }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text("التحديث", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "التطبيق بيتأكد من التحديثات لوحده مرة كل نص ساعة، ومش بيعمل أي حاجة تانية على الإنترنت. باقي الشاشات بتشتغل من غير نت.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    PrimaryButton("ابحث عن تحديث") { vm.checkUpdate(manual = true) }
+                    Spacer(Modifier.height(8.dp))
+                    val rel = vm.updateRelease
+                    Text(
+                        when {
+                            vm.updateBusy -> vm.updateNote.ifBlank { "بنزّل النسخة الجديدة…" }
+                            rel != null -> "فيه نسخة جديدة ${rel.version} — دوس تحديث في الشريط اللي فوق"
+                            else -> "إنت على آخر إصدار."
+                        },
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
+            }
+
             Spacer(Modifier.height(16.dp))
             Text(
                 "فترات الصيانة تقديرية.",
@@ -1948,6 +1943,31 @@ fun AboutScreen(vm: AppViewModel) {
             )
         }
     }
+}
+
+@Composable
+private fun AboutRow(label: String, value: String, onClick: (() -> Unit)? = null) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.weight(1f))
+        Text(
+            value,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = if (onClick != null) Modifier.clickable { onClick() } else Modifier
+        )
+    }
+}
+
+@Composable
+private fun AboutSeparator() {
+    Box(
+        Modifier.fillMaxWidth().height(1.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
