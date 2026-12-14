@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -13,19 +15,36 @@ android {
         applicationId = "com.sayyanaty.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 151
-        versionName = "1.5.1"
+        versionCode = 160
+        versionName = "1.6.0"
         resourceConfigurations += listOf("ar", "en")
+    }
+
+    signingConfigs {
+        create("release") {
+            // الباسورد ومسار المفتاح بره الريبو: ~/.sayyanaty/signing.properties
+            val props = Properties()
+            val f = file(System.getProperty("user.home") + "/.sayyanaty/signing.properties")
+            if (f.exists()) f.inputStream().use { props.load(it) }
+            storeFile = file(
+                props.getProperty("storeFile")
+                    ?: (System.getProperty("user.home") + "/.sayyanaty/sayyanaty-release.jks")
+            )
+            storePassword = props.getProperty("storePassword")
+            keyAlias = props.getProperty("keyAlias") ?: "sayyanaty-release"
+            keyPassword = props.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
         debug { isMinifyEnabled = false }
-        // نسخة release حقيقية: R8 + تقليص الموارد. التوقيع بنفس مفتاح الـdebug
-        // عشان تتركب فوق 1.1.0 اللي على الجهاز من غير ما تمسح البيانات.
+        // نسخة release حقيقية: R8 + تقليص الموارد، موقّعة بمفتاح الإصدار (مش الديبج).
+        // المفتاح والباسورد بره الريبو في ~/.sayyanaty/signing.properties
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android.txt"),
                 "proguard-rules.pro"
