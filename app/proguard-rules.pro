@@ -3,3 +3,5 @@
 -keep class com.sayyanaty.app.MainActivity { *; }
 -dontwarn org.json.**
 -dontwarn javax.annotation.**
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

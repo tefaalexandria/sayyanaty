@@ -63,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -76,6 +77,7 @@ import com.sayyanaty.app.data.Catalog
 import com.sayyanaty.app.data.CatalogCar
 import com.sayyanaty.app.data.CatalogStore
 import com.sayyanaty.app.data.Due
+import com.sayyanaty.app.data.Statuses
 import com.sayyanaty.app.data.ImportMatch
 import com.sayyanaty.app.data.Part
 import com.sayyanaty.app.data.PlanItem
@@ -745,39 +747,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun statuses(car: Car): List<Pair<Part, Due.Status>> {
         syncCache()
         statusCache[car.id]?.let { return it }
-        val plan = catalog.planFor(car.catalogCarId)
-        val today = Due.today()
-        val hidden = repo.hiddenParts(car.id)
-        val aliases = repo.partNames(car.id)
-        val overrides = repo.partIntervals(car.id)
-        val lastByPart = repo.lastServices(car.id)
-        val out = ArrayList<Pair<Part, Due.Status>>()
-        for (p in plan) {
-            if (hidden.contains(p.partId)) continue
-            val base = catalog.part(p.partId) ?: continue
-            val part = aliases[p.partId]?.let { base.copy(nameAr = it) } ?: base
-            val last = lastByPart[p.partId]
-            val ov = overrides[p.partId]
-            val plan2 = if (ov != null) p.copy(intervalKm = ov.first ?: p.intervalKm, intervalMonths = ov.second ?: p.intervalMonths) else p
-            out.add(part to Due.compute(plan2, car.odometer, today, last?.odometer, last?.date))
-        }
-        for (cp in repo.customParts(car.id)) {
-            val cid = "CUSTOM:" + cp.id
-            if (hidden.contains(cid)) continue
-            val part = Part(id = cid, group = "قطع مضافة", nameAr = aliases[cid] ?: cp.name, nameEn = "")
-            val plan = PlanItem(
-                carId = "CUSTOM",
-                partId = part.id,
-                intervalKm = cp.intervalKm,
-                intervalMonths = cp.intervalMonths,
-                notes = "قطعة أضافها العميل",
-                confidence = PlanItem.CONF_ESTIMATED
-            )
-            val last = lastByPart[part.id]
-            val ov = overrides[part.id]
-            val plan2 = if (ov != null) plan.copy(intervalKm = ov.first ?: plan.intervalKm, intervalMonths = ov.second ?: plan.intervalMonths) else plan
-            out.add(part to Due.compute(plan2, car.odometer, today, last?.odometer, last?.date))
-        }
+        val out = Statuses.build(
+            plan = catalog.planFor(car.catalogCarId),
+            catalogPart = { catalog.part(it) },
+            hidden = repo.hiddenParts(car.id),
+            aliases = repo.partNames(car.id),
+            overrides = repo.partIntervals(car.id),
+            lastByPart = repo.lastServices(car.id),
+            customParts = repo.customParts(car.id),
+            odometer = car.odometer,
+            today = Due.today()
+        )
         val sorted = out.sortedWith(
             compareBy(
                 { Due.rank(Due.stateOf(it.second.kmPct) ?: Due.CHECK) },
@@ -1874,11 +1854,24 @@ fun AboutScreen(vm: AppViewModel) {
                     Modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    androidx.compose.foundation.Image(
-                        painter = androidx.compose.ui.res.painterResource(com.sayyanaty.app.R.mipmap.ic_launcher),
-                        contentDescription = "صياناتي",
-                        modifier = Modifier.size(120.dp)
-                    )
+                    // اللوجو بيتقرا كصورة نقطية، مش painterResource على أيقونة التطبيق:
+                    // الأيقونة التكيّفية (adaptive-icon XML) بتكسر painterResource على أندرويد 8+
+                    // وده كان سبب كراش شاشة «عن التطبيق» في 1.6.0.
+                    val logo: android.graphics.Bitmap? = remember {
+                        runCatching {
+                            android.graphics.BitmapFactory.decodeResource(
+                                ctx.resources,
+                                com.sayyanaty.app.R.mipmap.ic_launcher_foreground
+                            )
+                        }.getOrNull()
+                    }
+                    if (logo != null) {
+                        androidx.compose.foundation.Image(
+                            bitmap = logo.asImageBitmap(),
+                            contentDescription = "صياناتي",
+                            modifier = Modifier.size(110.dp)
+                        )
+                    }
                     Spacer(Modifier.height(12.dp))
                     Text("صياناتي", fontWeight = FontWeight.Bold, fontSize = 24.sp)
                     Spacer(Modifier.height(4.dp))

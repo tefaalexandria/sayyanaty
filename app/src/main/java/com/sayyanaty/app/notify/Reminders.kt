@@ -239,10 +239,19 @@ object Reminders {
         val today = Due.today()
         val entries = ArrayList<DueDigest.Entry>()
         for (car in repo.cars()) {
-            for (p in catalog.planFor(car.catalogCarId)) {
-                val part = catalog.part(p.partId) ?: continue
-                val last = repo.lastService(car.id, p.partId)
-                val st = Due.compute(p, car.odometer, today, last?.odometer, last?.date)
+            // نفس حساب الشاشات بالحرف: فترات المستخدم + المخفي + الأسماء المعدّلة + القطع المضافة.
+            val statuses = com.sayyanaty.app.data.Statuses.build(
+                plan = catalog.planFor(car.catalogCarId),
+                catalogPart = { catalog.part(it) },
+                hidden = repo.hiddenParts(car.id),
+                aliases = repo.partNames(car.id),
+                overrides = repo.partIntervals(car.id),
+                lastByPart = repo.lastServices(car.id),
+                customParts = repo.customParts(car.id),
+                odometer = car.odometer,
+                today = today
+            )
+            for ((part, st) in statuses) {
                 if (st.state == Due.NEAR || st.state == Due.PASSED) {
                     entries.add(DueDigest.Entry(car.title(), part.nameAr, st))
                 }
