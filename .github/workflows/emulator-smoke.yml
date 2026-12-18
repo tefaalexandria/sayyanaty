@@ -189,11 +189,10 @@ jobs:
               step("add-car screen opened", any(BRAND_SEARCH in t for t in texts(ns)))
 
               walked = set()
-              edits = []
               for i in range(6):
                   ns = nodes()
-                  edits = [n for n in ns if "EditText" in n["cls"]]
-                  if edits:
+                  on_brand_picker = any(BRAND_SEARCH in x for x in texts(ns))
+                  if not on_brand_picker and [n for n in ns if "EditText" in n["cls"]]:
                       break
                   n = next_row(ns, walked)
                   if n is None:
@@ -207,7 +206,9 @@ jobs:
                   ns = nodes()
                   log("TEXTS walk_%d: " % i + " | ".join(texts(ns))[:1500])
 
-              edits = [n for n in nodes() if "EditText" in n["cls"]]
+              ns = nodes()
+              on_brand_picker = any(BRAND_SEARCH in x for x in texts(ns))
+              edits = [] if on_brand_picker else [n for n in ns if "EditText" in n["cls"]]
               if edits:
                   vals = (["Test"] * max(0, len(edits) - 1) + ["45000"])
                   for n, v in zip(edits, vals):
@@ -228,7 +229,8 @@ jobs:
               saved = tap_text(SAVE, "save_button", exact=True)
               if not saved:
                   ns = nodes()
-                  cands = [n for n in ns if n["text"] and n["text"] not in IGNORE]
+                  cands = [n for n in ns if n["text"] and n["text"] not in IGNORE
+                           and not re.fullmatch(r"[\d,\.]+", n["text"])]
                   cands.sort(key=lambda n: (center(n["bounds"]) or (0, 0))[1])
                   if cands:
                       tap_node(cands[-1])
