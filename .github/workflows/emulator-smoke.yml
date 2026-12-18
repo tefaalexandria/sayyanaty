@@ -51,7 +51,14 @@ jobs:
           SETTINGS = "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a"
           EMPTY = "\u0645\u0641\u064a\u0634 \u0639\u0631\u0628\u064a\u0629 \u0645\u062a\u0633\u062c\u0644\u0629"
           KM = "\u0643\u0645"
-          SAVE = ["\u062d\u0641\u0638", "\u0625\u0636\u0627\u0641\u0629", "\u0623\u0636\u0641", "\u0627\u062a\u062d\u0641\u0638", "\u062a\u0623\u0643\u064a\u062f", "\u062d\u0641\u0638 \u0627\u0644\u0639\u0631\u0628\u064a\u0629", "\u062a\u0645"]
+          ABOUT = "\u0639\u0646 \u0627\u0644\u062a\u0637\u0628\u064a\u0642"
+          SAVE = ["\u062d\u0641\u0638", "\u0625\u0636\u0627\u0641\u0629", "\u0623\u0636\u0641", "\u0627\u062a\u062d\u0641\u0638", "\u062a\u0623\u0643\u064a\u062f", "\u062d\u0641\u0638 \u0627\u0644\u0639\u0631\u0628\u064a\u0629", "\u062a\u0645", "\u0623\u0636\u0641 \u0627\u0644\u0639\u0631\u0628\u064a\u0629"]
+          # rows that are chrome, not form choices: never tap them while walking a form
+          IGNORE = {
+              "\u0631\u062c\u0648\u0639", "\u2699", "\u0635\u064a\u0627\u0646\u0627\u062a\u064a", "\u0636\u064a\u0641 \u0639\u0631\u0628\u064a\u062a\u0643", SETTINGS, BRAND_SEARCH,
+              "\u063a\u064a\u0651\u0631 \u0627\u0644\u0645\u0627\u0631\u0643\u0629", "\u0639\u0631\u0628\u064a\u062a\u064a \u0645\u0634 \u0641\u064a \u0627\u0644\u0642\u0627\u064a\u0645\u0629", "\u0639\u0646 \u0627\u0644\u0645\u0637\u0648\u0631 \u0648\u0627\u0644\u062a\u0637\u0628\u064a\u0642",
+              "\u0627\u0633\u062a\u0648\u0631\u062f \u062c\u062f\u0648\u0644 \u0635\u064a\u0627\u0646\u0627\u062a", "+ \u0625\u0636\u0627\u0641\u0629 \u0639\u0631\u0628\u064a\u0629", "\u062a\u0635\u062f\u064a\u0631 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a", "\u0646\u0632\u0651\u0644 \u0646\u0645\u0648\u0630\u062c \u0641\u0627\u0636\u064a",
+          }
 
 
           def log(msg):
@@ -136,6 +143,23 @@ jobs:
               return False
 
 
+          def next_row(ns, skip):
+              """Topmost text row on screen that is a form choice, not chrome."""
+              cands = []
+              for n in ns:
+                  t = n["text"]
+                  if not t or t in skip or t in IGNORE:
+                      continue
+                  if t.endswith(":") or ":" in t:
+                      continue
+                  c = center(n["bounds"])
+                  if not c:
+                      continue
+                  cands.append((c[1], c[0], n))
+              cands.sort()
+              return cands[0][2] if cands else None
+
+
           log("=== device ===")
           for prop in ("ro.build.version.release", "ro.build.version.sdk", "ro.product.model"):
               log(prop + " = " + adb("shell", "getprop", prop).stdout.strip())
@@ -156,7 +180,7 @@ jobs:
           step("app launched", PKG in resumed)
           step("garage empty state shown", any(EMPTY in t for t in texts(ns)) or any(ADD_CAR in t for t in texts(ns)))
 
-          # --- 2. add car
+          # --- 2. add car: walk brand -> model -> variant until the odometer field appears
           if tap_text([ADD_CAR], "add_car_button"):
               time.sleep(4)
               shot("02_add_car")
@@ -164,107 +188,97 @@ jobs:
               log("TEXTS add_car: " + " | ".join(texts(ns))[:1500])
               step("add-car screen opened", any(BRAND_SEARCH in t for t in texts(ns)))
 
-              # --- 3. pick first brand row
-              brand = None
-              for n in ns:
-                  t = n["text"]
-                  if t and len(t) <= 20 and BRAND_SEARCH not in t and n["click"]:
-                      brand = n
-                      break
-              if brand is None:
-                  for n in ns:
-                      t = n["text"]
-                      if t and len(t) <= 20 and BRAND_SEARCH not in t:
-                          brand = n
-                          break
-              if brand is not None and tap_node(brand):
-                  log("TAP brand -> " + brand["text"])
-                  time.sleep(4)
-                  shot("03_brand")
+              walked = set()
+              edits = []
+              for i in range(6):
                   ns = nodes()
-                  log("TEXTS brand: " + " | ".join(texts(ns))[:1500])
-
-                  # --- 4. model row (if the brand has catalog models)
                   edits = [n for n in ns if "EditText" in n["cls"]]
-                  if not edits:
-                      for n in ns:
-                          if n["click"] and n["text"] and len(n["text"]) <= 30:
-                              tap_node(n)
-                              log("TAP model -> " + n["text"])
-                              break
-                      time.sleep(3)
-                      shot("04_model")
-                      ns = nodes()
-                      log("TEXTS model: " + " | ".join(texts(ns))[:1500])
-                      edits = [n for n in ns if "EditText" in n["cls"]]
+                  if edits:
+                      break
+                  n = next_row(ns, walked)
+                  if n is None:
+                      log("no more rows to tap at depth %d" % i)
+                      break
+                  walked.add(n["text"])
+                  tap_node(n)
+                  log("TAP row -> " + n["text"])
+                  time.sleep(3)
+                  shot("03_walk_%d" % i)
+                  ns = nodes()
+                  log("TEXTS walk_%d: " % i + " | ".join(texts(ns))[:1500])
 
-                  # --- 5. fill fields: text fields get a latin placeholder, the last (odometer) gets digits
-                  vals = (["Test"] * max(0, len(edits) - 1) + ["45000"]) if edits else []
+              edits = [n for n in nodes() if "EditText" in n["cls"]]
+              if edits:
+                  vals = (["Test"] * max(0, len(edits) - 1) + ["45000"])
                   for n, v in zip(edits, vals):
                       if tap_node(n):
                           time.sleep(1)
                           adb("shell", "input", "text", v)
                           time.sleep(1)
-                          log("TYPE " + v + " into field")
+                          log("TYPE " + v)
+                  adb("shell", "input", "keyevent", "KEYCODE_BACK")  # close the soft keyboard
                   time.sleep(1)
-                  shot("05_filled")
+                  shot("04_filled")
                   ns = nodes()
                   log("TEXTS filled: " + " | ".join(texts(ns))[:1500])
+              else:
+                  log("no text field found on the add-car form")
 
-                  # --- 6. save
-                  saved = tap_text(SAVE, "save_button", exact=True)
-                  if not saved:
-                      cands = [n for n in ns if n["click"] and n["text"]]
-                      if cands:
-                          cands.sort(key=lambda n: (center(n["bounds"]) or (0, 0))[1])
-                          tap_node(cands[-1])
-                          log("TAP bottom clickable -> " + cands[-1]["text"])
-                          saved = True
-                  time.sleep(4)
-                  shot("06_after_save")
+              # --- 3. save
+              saved = tap_text(SAVE, "save_button", exact=True)
+              if not saved:
                   ns = nodes()
-                  log("TEXTS after_save: " + " | ".join(texts(ns))[:1500])
-                  step("car saved and listed", any(KM in t for t in texts(ns)))
+                  cands = [n for n in ns if n["text"] and n["text"] not in IGNORE]
+                  cands.sort(key=lambda n: (center(n["bounds"]) or (0, 0))[1])
+                  if cands:
+                      tap_node(cands[-1])
+                      log("TAP bottom row -> " + cands[-1]["text"])
+                      saved = True
+              time.sleep(4)
+              shot("05_after_save")
+              ns = nodes()
+              log("TEXTS after_save: " + " | ".join(texts(ns))[:1500])
+              step("car saved and listed", any(KM in t for t in texts(ns)))
 
-                  # --- 7. open the car
-                  if tap_text([KM], "car_card"):
+              # --- 4. open the car and a part
+              if tap_text([KM], "car_card"):
+                  time.sleep(4)
+                  shot("06_car")
+                  ns = nodes()
+                  log("TEXTS car: " + " | ".join(texts(ns))[:1800])
+                  step("car screen opened", any(KM in t for t in texts(ns)))
+
+                  row = next_row(ns, set())
+                  if row is not None and tap_node(row):
+                      log("TAP part -> " + row["text"])
                       time.sleep(4)
-                      shot("07_car")
+                      shot("07_part")
                       ns = nodes()
-                      log("TEXTS car: " + " | ".join(texts(ns))[:1800])
-                      step("car screen opened", any(KM in t for t in texts(ns)))
+                      log("TEXTS part: " + " | ".join(texts(ns))[:1800])
+                  adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                  time.sleep(3)
 
-                      # --- 8. open a part row
-                      row = None
-                      for n in ns:
-                          if n["click"] and n["text"] and len(n["text"]) <= 30 and n["text"] not in (KM, SETTINGS):
-                              row = n
-                              break
-                      if row is not None and tap_node(row):
-                          log("TAP part -> " + row["text"])
-                          time.sleep(4)
-                          shot("08_part")
-                          ns = nodes()
-                          log("TEXTS part: " + " | ".join(texts(ns))[:1800])
-
-                      adb("shell", "input", "keyevent", "KEYCODE_BACK")
-                      time.sleep(3)
-
-          # --- 9. settings screen
+          # --- 5. settings + About
           adb("shell", "input", "keyevent", "KEYCODE_BACK")
           time.sleep(3)
           if tap_text([SETTINGS], "settings_button"):
               time.sleep(4)
-              shot("09_settings")
+              shot("08_settings")
               ns = nodes()
               log("TEXTS settings: " + " | ".join(texts(ns))[:1800])
-              step("settings screen opened", len(texts(ns)) > 0)
+              step("settings screen opened", any("\u0627\u0644\u0646\u0633\u062e\u0629" in t for t in texts(ns)))
+              if tap_text([ABOUT], "about_button"):
+                  time.sleep(4)
+                  shot("09_about")
+                  ns = nodes()
+                  log("TEXTS about: " + " | ".join(texts(ns))[:1500])
+                  step("about screen opened without crash", len(texts(ns)) > 0)
 
           adb("shell", "input", "keyevent", "KEYCODE_BACK")
           time.sleep(3)
           shot("10_garage")
 
-          # --- 10. stability checks
+          # --- 6. stability checks
           pid = adb("shell", "pidof", PKG).stdout.strip()
           step("process still alive", bool(pid), "pid=" + pid)
 
