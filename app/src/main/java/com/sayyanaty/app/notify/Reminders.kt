@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.sayyanaty.app.MainActivity
 import com.sayyanaty.app.data.CatalogStore
 import com.sayyanaty.app.data.Due
+import com.sayyanaty.app.data.DueSeen
 import com.sayyanaty.app.data.Repo
 import java.util.Calendar
 
@@ -26,6 +27,9 @@ object Reminders {
 
     const val ACTION_CHECK = "com.sayyanaty.app.DAILY_CHECK"
     private const val REQ = 4201
+
+    /** آخر تنبيه اتبعت لكل قطعة (مفتاح واحد لكل عربية). */
+    private const val KEY_SEEN = "due_seen_"
 
     /**
      * قناة واحدة بأهمية عالية (heads-up + صوت + اهتزاز). أهمية قناة موجودة مينفعش تتغير،
@@ -237,7 +241,10 @@ object Reminders {
         val repo = Repo(ctx)
         val catalog = CatalogStore.load(ctx)
         val today = Due.today()
+        val th = repo.thresholds()
+        val now = System.currentTimeMillis()
         val entries = ArrayList<DueDigest.Entry>()
+        var reminders = 0
         for (car in repo.cars()) {
             // نفس حساب الشاشات بالحرف: فترات المستخدم + المخفي + الأسماء المعدّلة + القطع المضافة.
             val statuses = com.sayyanaty.app.data.Statuses.build(
@@ -249,15 +256,26 @@ object Reminders {
                 lastByPart = repo.lastServices(car.id),
                 customParts = repo.customParts(car.id),
                 odometer = car.odometer,
-                today = today
+                today = today,
+                thresholds = th
             )
+            // نفس القطعة ماتتبعتش كل يوم: بنسجل آخر تنبيه ونعيده في الحالات اللي في DueSeen بس.
+            val seen = DueSeen.parse(repo.meta(KEY_SEEN + car.id))
+            val next = LinkedHashMap<String, DueSeen.Item>()
             for ((part, st) in statuses) {
-                if (st.state == Due.NEAR || st.state == Due.PASSED) {
+                if (st.state != Due.NEAR && st.state != Due.PASSED) continue
+                val prev = seen[part.id]
+                if (DueSeen.shouldNotify(prev, st.state, now, car.odometer)) {
+                    if (prev != null) reminders++
                     entries.add(DueDigest.Entry(car.title(), part.nameAr, st))
+                    next[part.id] = DueSeen.Item(st.state, now, car.odometer)
+                } else if (prev != null) {
+                    next[part.id] = prev
                 }
             }
+            repo.setMeta(KEY_SEEN + car.id, DueSeen.format(next))
         }
-        val digest = DueDigest.build(entries) ?: return 0
+        val digest = DueDigest.build(entries, reminder = reminders > 0) ?: return 0
         ensureChannel(ctx)
         val open = PendingIntent.getActivity(
             ctx, 0, Intent(ctx, MainActivity::class.java),

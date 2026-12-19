@@ -83,6 +83,7 @@ import com.sayyanaty.app.data.Part
 import com.sayyanaty.app.data.PlanItem
 import com.sayyanaty.app.data.Repo
 import com.sayyanaty.app.data.ServiceRecord
+import com.sayyanaty.app.data.Thresholds
 import com.sayyanaty.app.data.Backup
 import com.sayyanaty.app.data.Xlsx
 import com.sayyanaty.app.R
@@ -559,6 +560,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return null to null
     }
 
+    fun thresholds(): Thresholds = repo.thresholds()
+
+    fun setNearDays(days: Int): Boolean {
+        if (days <= 0) {
+            fail("التنبيه", IllegalArgumentException("اكتب عدد أيام أكبر من صفر"))
+            return false
+        }
+        repo.setThresholds(days, null)
+        refresh()
+        say("هنبهك قبل $days يوم")
+        return true
+    }
+
+    fun setNearKm(km: Int): Boolean {
+        if (km <= 0) {
+            fail("التنبيه", IllegalArgumentException("اكتب عدد كيلومترات أكبر من صفر"))
+            return false
+        }
+        repo.setThresholds(null, km)
+        refresh()
+        say("هنبهك قبل ${Due.num(km)} كم")
+        return true
+    }
+
     fun setPartInterval(car: Car, partId: String, km: Int?, months: Int?): Boolean {
         if ((km ?: 0) <= 0 && (months ?: 0) <= 0) {
             fail("تعديل الفترة", IllegalArgumentException("اكتب فترة بالكيلومتر أو بالشهور"))
@@ -756,11 +781,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             lastByPart = repo.lastServices(car.id),
             customParts = repo.customParts(car.id),
             odometer = car.odometer,
-            today = Due.today()
+            today = Due.today(),
+            thresholds = repo.thresholds()
         )
         val sorted = out.sortedWith(
             compareBy(
-                { Due.rank(Due.stateOf(it.second.kmPct) ?: Due.CHECK) },
+                { Due.rank(it.second.state) },
                 { -(it.second.kmPct ?: -1) },
                 { it.first.id }
             )
@@ -1157,17 +1183,30 @@ private fun PartRow(
     onInterval: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val stateColor = StateStyle.color(Due.stateOf(st.kmPct) ?: st.state)
+    // الشريط والنسبة بلون الكيلومترات، والأيام ليها لونها لوحدها (قاعدة العميل: الشريط كيلومترات بس).
+    val kmColor = StateStyle.color(st.kmState ?: st.state)
+    val daysColor = when (st.daysState) {
+        Due.PASSED -> StateStyle.color(Due.PASSED)
+        Due.NEAR -> StateStyle.color(Due.NEAR)
+        Due.MID -> StateStyle.color(Due.MID)
+        else -> MaterialTheme.colorScheme.onSurface
+    }
     Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         Column(Modifier.padding(18.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(part.nameAr, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Box(
                     Modifier
-                        .background(stateColor.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+                        .background(kmColor.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
                         .padding(horizontal = 12.dp, vertical = 5.dp)
                 ) {
-                    Text(Due.pctText(st), color = stateColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    // القطعة اللي مش متسجل لها تغيير ماتبانش كأنها لسه متغيرة.
+                    Text(
+                        if (st.hasHistory) Due.pctText(st) else "مش متسجل",
+                        color = if (st.hasHistory) kmColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -1175,8 +1214,8 @@ private fun PartRow(
             LinearProgressIndicator(
                 progress = { frac },
                 modifier = Modifier.fillMaxWidth().height(8.dp),
-                color = stateColor,
-                trackColor = stateColor.copy(alpha = 0.15f)
+                color = kmColor,
+                trackColor = kmColor.copy(alpha = 0.15f)
             )
             Spacer(Modifier.height(14.dp))
             if (st.hasHistory) {
@@ -1188,12 +1227,21 @@ private fun PartRow(
                 Spacer(Modifier.height(4.dp))
                 Text("تتغير عند ${Due.num(it)} كم", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            val rest = remember(st) {
-                listOf(Due.kmLine(st), Due.daysLine(st)).filter { it.isNotBlank() }.joinToString(" · ")
-            }
-            if (rest.isNotBlank()) {
+            val kmText = Due.kmLine(st)
+            val daysText = Due.daysLine(st)
+            if (kmText.isNotBlank() || daysText.isNotBlank()) {
                 Spacer(Modifier.height(6.dp))
-                Text(rest, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (kmText.isNotBlank()) {
+                        Text(kmText, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = kmColor)
+                    }
+                    if (kmText.isNotBlank() && daysText.isNotBlank()) {
+                        Text(" · ", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                    if (daysText.isNotBlank()) {
+                        Text(daysText, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = daysColor)
+                    }
+                }
             }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2058,6 +2106,8 @@ fun SettingsScreen(vm: AppViewModel) {
     var pendingImport by remember { mutableStateOf<List<Pair<String, List<List<String>>>>?>(null) }
     var importCheck by remember { mutableStateOf<AppViewModel.ImportCheck?>(null) }
     var odoEditCar by remember { mutableStateOf<Car?>(null) }
+    var nearDaysEdit by remember { mutableStateOf(false) }
+    var nearKmEdit by remember { mutableStateOf(false) }
 
     fun shareXlsx(fileName: String, sheets: List<Pair<String, List<List<String>>>>, subject: String, done: String) {
         try {
@@ -2125,6 +2175,46 @@ fun SettingsScreen(vm: AppViewModel) {
             Text("عدد العربيات: ${vm.catalog.cars.size}", fontSize = 14.sp)
             Text("عدد القطع: ${vm.catalog.parts.size}", fontSize = 14.sp)
             Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(20.dp))
+            Text("التنبيه", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "«نبّهني قبل»: القطعة تتحول لأحمر قبل الميعاد بالمدة دي.",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+            val th = vm.thresholds()
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("قبل ${th.nearDays} يوم", Modifier.weight(1f), fontSize = 15.sp)
+                TextButton(onClick = { nearDaysEdit = true }) { Text("تغيير") }
+            }
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("قبل ${Due.num(th.nearKm)} كم", Modifier.weight(1f), fontSize = 15.sp)
+                TextButton(onClick = { nearKmEdit = true }) { Text("تغيير") }
+            }
+            if (nearDaysEdit) {
+                NumberDialog(
+                    title = "نبّهني قبل كام يوم",
+                    label = "أيام",
+                    initial = th.nearDays.toString(),
+                    onDismiss = { nearDaysEdit = false },
+                    onSave = { days ->
+                        if (vm.setNearDays(days)) nearDaysEdit = false
+                    }
+                )
+            }
+            if (nearKmEdit) {
+                NumberDialog(
+                    title = "نبّهني قبل كام كيلومتر",
+                    label = "كيلومترات",
+                    initial = th.nearKm.toString(),
+                    onDismiss = { nearKmEdit = false },
+                    onSave = { km ->
+                        if (vm.setNearKm(km)) nearKmEdit = false
+                    }
+                )
+            }
             Spacer(Modifier.height(20.dp))
             Text("تذكير قراءة العداد", fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Spacer(Modifier.height(4.dp))

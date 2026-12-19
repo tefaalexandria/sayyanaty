@@ -24,12 +24,21 @@ object Due {
     const val PASSED = "passed"
     const val CHECK = "check"
 
-    /** حدود الألوان: نسبة المتبقي من الفترة، أو حدود مطلقة. */
-    const val NEAR_PCT = 10
-    const val NEAR_KM = 1000
-    const val NEAR_DAYS = 30L
+    /** حدود اللون الأصفر «وسط»: نسبة مستهلكة من الفترة، أو أيام متبقية. */
     const val MID_PCT = 40
     const val MID_DAYS = 90L
+
+    /**
+     * حدود «نبّهني قبل» الافتراضية: أيام وكيلومترات.
+     * الحمرة مابقتش نسبة من الفترة، لأن النسبة كانت بتنبه بدري جدًا مع الفترات الطويلة
+     * (10% من 36 شهر = 110 يوم). العميل بيغيّر الرقمين من الإعدادات.
+     */
+    const val DEFAULT_NEAR_DAYS = 14L
+    const val DEFAULT_NEAR_KM = 500
+
+    /** مفاتيح الإعدادات في جدول meta. */
+    const val KEY_NEAR_DAYS = "near_days"
+    const val KEY_NEAR_KM = "near_km"
 
     data class Status(
         val partId: String,
@@ -49,7 +58,9 @@ object Due {
         val intervalKm: Int?,
         val confidence: String,
         val notes: String,
-        val sourceId: String
+        val sourceId: String,
+        val kmState: String? = null,
+        val daysState: String? = null
     )
 
     fun nextDueKm(baseOdometer: Int, intervalKm: Int?): Int? =
@@ -69,7 +80,8 @@ object Due {
         odometer: Int,
         todayIso: String,
         lastOdometer: Int?,
-        lastDate: String?
+        lastDate: String?,
+        th: Thresholds = Thresholds.DEFAULT
     ): Status {
         val hasHistory = lastOdometer != null
         val baseKm = lastOdometer ?: odometer
@@ -96,8 +108,15 @@ object Due {
         val kmPctInt: Int? = kmPct?.let { Math.round(it).toInt().coerceAtLeast(0) }
         val daysPctInt: Int? = daysPct?.let { Math.round(it).toInt().coerceAtLeast(0) }
 
-        // الحالة العامة = الأسوأ بين الكيلومترات والأيام، والشريط بيعرض الكيلومترات بس.
-        val state = listOfNotNull(stateOf(kmPctInt), stateOf(daysPctInt)).minByOrNull { rank(it) } ?: CHECK
+        // الحالة العامة = الأسوأ بين الكيلومترات والأيام. الحمرة بحد مطلق (نبّهني قبل كام يوم/كم)،
+        // والأصفر بقاعدة النسبة. القطع اللي بتتفحص بس (من غير فترة تغيير) تفضل «للفحص».
+        val kmState = if (kmRef != null) stateOfKm(remainingKm, th) else null
+        val daysState = if (dueDate != null) stateOfDays(remDays, th) else null
+        val state = if (kmState == null && daysState == null) {
+            CHECK
+        } else {
+            stateOf(kmState, daysState, kmPctInt, daysPctInt)
+        }
 
         return Status(
             partId = plan.partId,
@@ -117,7 +136,9 @@ object Due {
             intervalKm = plan.intervalKm,
             confidence = plan.confidence,
             notes = plan.notes,
-            sourceId = plan.sourceId
+            sourceId = plan.sourceId,
+            kmState = kmState,
+            daysState = daysState
         )
     }
 
@@ -130,11 +151,16 @@ object Due {
         return format(c)
     }
 
+    /**
+     * فرق الأيام بين تاريخين. الحساب بتوقيت UTC عشان التوقيت الصيفي المصري
+     * مايزوّدش/ينقصش يوم في الفترة اللي بتعدي على تغيير الساعة.
+     */
     fun daysUntil(fromIso: String, toIso: String): Long? {
         val a = parse(fromIso) ?: return null
         val b = parse(toIso) ?: return null
-        val ca = Calendar.getInstance().apply { clear(); set(a[0], a[1] - 1, a[2]) }
-        val cb = Calendar.getInstance().apply { clear(); set(b[0], b[1] - 1, b[2]) }
+        val utc = java.util.TimeZone.getTimeZone("UTC")
+        val ca = Calendar.getInstance(utc).apply { clear(); set(a[0], a[1] - 1, a[2]) }
+        val cb = Calendar.getInstance(utc).apply { clear(); set(b[0], b[1] - 1, b[2]) }
         return (cb.timeInMillis - ca.timeInMillis) / 86_400_000L
     }
 
@@ -185,13 +211,29 @@ object Due {
         return if (neg) "-$sb" else sb.toString()
     }
 
-    /** حالة النسبة لوحدها: أخضر/أصفر/أحمر/أسود. */
-    fun stateOf(pct: Int?): String? = when {
-        pct == null -> null
-        pct > 100 -> PASSED
-        pct >= 90 -> NEAR
-        pct >= 40 -> MID
+    /** حالة الكيلومترات لوحدها: أخضر/أحمر/أسود على الحد المطلق. */
+    fun stateOfKm(remainingKm: Int?, th: Thresholds = Thresholds.DEFAULT): String? = when {
+        remainingKm == null -> null
+        remainingKm < 0 -> PASSED
+        remainingKm <= th.nearKm -> NEAR
         else -> FAR
+    }
+
+    /** حالة الأيام لوحدها: أخضر/أصفر/أحمر/أسود. */
+    fun stateOfDays(remainingDays: Long?, th: Thresholds = Thresholds.DEFAULT): String? = when {
+        remainingDays == null -> null
+        remainingDays < 0 -> PASSED
+        remainingDays <= th.nearDays -> NEAR
+        remainingDays <= MID_DAYS -> MID
+        else -> FAR
+    }
+
+    /** الحالة العامة = الأسوأ بين الكيلومترات والأيام، والأصفر بقاعدة النسبة كمان. */
+    fun stateOf(kmState: String?, daysState: String?, kmPct: Int?, daysPct: Int?): String {
+        val worst = listOfNotNull(kmState, daysState).minByOrNull { rank(it) }
+        if (worst == PASSED || worst == NEAR) return worst!!
+        val mid = (kmPct != null && kmPct >= MID_PCT) || (daysPct != null && daysPct >= MID_PCT) || worst == MID
+        return if (mid) MID else FAR
     }
 
     fun pctText(st: Status): String = st.kmPct?.let { "$it%" } ?: "للفحص"
@@ -212,5 +254,18 @@ object Due {
             d == 0L -> "مستحق النهاردة"
             else -> "متأخر ${-d} يوم"
         }
+    }
+}
+
+/**
+ * حدود «نبّهني قبل»: قبل كام يوم وقبل كام كيلومتر تتحول القطعة لأحمر.
+ * الافتراضي 14 يوم و500 كم، والعميل بيغيّرها من الإعدادات.
+ */
+data class Thresholds(
+    val nearDays: Long = Due.DEFAULT_NEAR_DAYS,
+    val nearKm: Int = Due.DEFAULT_NEAR_KM
+) {
+    companion object {
+        val DEFAULT = Thresholds()
     }
 }

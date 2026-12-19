@@ -255,6 +255,17 @@ class Repo(context: Context) {
         }
     }
 
+    /** حدود «نبّهني قبل» من الإعدادات (14 يوم و500 كم لو مش متظبطة). */
+    fun thresholds(): Thresholds = Thresholds(
+        nearDays = meta(Due.KEY_NEAR_DAYS)?.toLongOrNull() ?: Due.DEFAULT_NEAR_DAYS,
+        nearKm = meta(Due.KEY_NEAR_KM)?.toIntOrNull() ?: Due.DEFAULT_NEAR_KM
+    )
+
+    fun setThresholds(days: Int?, km: Int?) {
+        if (days != null && days > 0) setMeta(Due.KEY_NEAR_DAYS, days.toString())
+        if (km != null && km > 0) setMeta(Due.KEY_NEAR_KM, km.toString())
+    }
+
     fun setMeta(key: String, value: String) {
         val v = ContentValues()
         v.put("key", key)

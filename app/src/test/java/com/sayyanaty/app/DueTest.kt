@@ -2,6 +2,7 @@ package com.sayyanaty.app
 
 import com.sayyanaty.app.data.Due
 import com.sayyanaty.app.data.PlanItem
+import com.sayyanaty.app.data.Thresholds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -39,6 +40,50 @@ class DueTest {
         assertEquals(146000, st.dueKm)
         assertEquals(10000, st.remainingKm)
         assertEquals(false, st.hasHistory)
+    }
+
+    /**
+     * حالة أحمد الحقيقية: تيل بفترة 50,000 كم / 36 شهر، آخر تغيير 9 مارس 2024 عند 100,800،
+     * النهاردة 19 ديسمبر 2026 والعداد 136,300 → فاضل 14,500 كم و80 يوم.
+     * قبل الإصلاح كانت بتطلع «قرّبت» بسبب نسبة الـ90%، والصح إنها لسه «وسط».
+     */
+    @Test
+    fun longMonthIntervalIsNotNearJustBecauseOfThePercentage() {
+        val pads = PlanItem(carId = "X", partId = "BRAKE_PADS_FRONT", intervalKm = 50000, intervalMonths = 36)
+        val st = Due.compute(pads, odometer = 136300, todayIso = "2026-12-19", lastOdometer = 100800, lastDate = "2024-03-09")
+        assertEquals(14500, st.remainingKm)
+        assertEquals(80L, st.remainingDays)
+        assertEquals(Due.MID, st.state)
+        assertEquals(Due.FAR, st.kmState)
+        assertEquals(Due.MID, st.daysState)
+    }
+
+    @Test
+    fun nearWhenDaysReachTheSetting() {
+        val p = PlanItem(carId = "X", partId = "OIL_ENGINE", intervalMonths = 2)
+        val st = Due.compute(p, odometer = 136300, todayIso = "2026-12-19", lastOdometer = 136300, lastDate = "2026-11-01")
+        assertEquals(13L, st.remainingDays)
+        assertEquals(Due.NEAR, st.state)
+    }
+
+    @Test
+    fun nearWhenKmReachTheSetting() {
+        val st = Due.compute(oil, odometer = 139600, todayIso = "2026-12-08", lastOdometer = 130000, lastDate = "2026-10-01")
+        assertEquals(400, st.remainingKm)
+        assertEquals(Due.NEAR, st.state)
+    }
+
+    @Test
+    fun settingChangesTheThreshold() {
+        val strict = Due.compute(oil, odometer = 137500, todayIso = "2026-12-08", lastOdometer = 130000, lastDate = "2026-10-01", th = Thresholds(nearDays = 200, nearKm = 3000))
+        assertEquals(Due.NEAR, strict.state)
+    }
+
+    @Test
+    fun daysAreExactAcrossDst() {
+        // الفترة بتعدي على تغيير الساعة في مصر (أبريل/أكتوبر) ولازم تفضل 245 يوم بالظبط
+        assertEquals(245L, Due.daysUntil("2026-03-01", "2026-11-01"))
+        assertEquals(80L, Due.daysUntil("2026-12-19", "2027-03-09"))
     }
 
     @Test

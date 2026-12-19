@@ -4,7 +4,9 @@ import com.sayyanaty.app.data.CustomPart
 import com.sayyanaty.app.data.Part
 import com.sayyanaty.app.data.PlanItem
 import com.sayyanaty.app.data.ServiceRecord
+import com.sayyanaty.app.data.Due
 import com.sayyanaty.app.data.Statuses
+import com.sayyanaty.app.data.Thresholds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,6 +58,16 @@ class StatusesTest {
     fun userOverrideOnKmIsApplied() {
         val s = build(overrides = mapOf("OIL_ENGINE" to (6000 to 6)))
         assertEquals(3500, s[0].second.remainingKm)
+    }
+
+    @Test
+    fun thresholdsFromSettingsAreApplied() {
+        // آخر تغيير 1 سبتمبر + 6 شهور = 1 مارس 2027، يعني فاضل 76 يوم من 15 ديسمبر
+        val last = mapOf("OIL_ENGINE" to lastOil(date = "2026-09-01", odo = 130000))
+        val normal = Statuses.build(listOf(oilPlan(6)), { oilPart() }, emptySet(), emptyMap(), emptyMap(), last, emptyList(), 130500, today)
+        assertTrue(normal[0].second.state != Due.NEAR)
+        val wide = Statuses.build(listOf(oilPlan(6)), { oilPart() }, emptySet(), emptyMap(), emptyMap(), last, emptyList(), 130500, today, Thresholds(nearDays = 90))
+        assertEquals(Due.NEAR, wide[0].second.state)
     }
 
     @Test

@@ -27,14 +27,19 @@ object DueDigest {
         return e.partName + ": " + rest
     }
 
-    fun build(entries: List<Entry>): Text? {
+    /**
+     * @param reminder true لما يكون ده تذكير مش تنبيه أول (القطعة كانت في إشعار قبل كده):
+     *                 العنوان بيبدأ بـ«تذكير:» وفي آخر سطر بيقول امتى هيتكرر.
+     */
+    fun build(entries: List<Entry>, reminder: Boolean = false): Text? {
         val passed = entries.filter { it.st.state == Due.PASSED }
             .sortedWith(compareByDescending<Entry> { it.st.usedPct ?: 0 }.thenBy { it.carLabel })
         val near = entries.filter { it.st.state == Due.NEAR }
             .sortedWith(compareByDescending<Entry> { it.st.usedPct ?: 0 }.thenBy { it.carLabel })
         if (passed.isEmpty() && near.isEmpty()) return null
 
-        val title = if (passed.isNotEmpty()) "فيه صيانة عدّت ميعادها" else "قطع قرّبت تتغير"
+        val baseTitle = if (passed.isNotEmpty()) "فيه صيانة عدّت ميعادها" else "قطع قرّبت تتغير"
+        val title = if (reminder) "تذكير: $baseTitle" else baseTitle
         val multiCar = entries.map { it.carLabel }.distinct().size > 1
         val lines = ArrayList<String>()
         var shown = 0
@@ -54,6 +59,7 @@ object DueDigest {
         section("قرّب يتغير:", near)
         val extra = (passed.size + near.size) - shown
         if (extra > 0) lines.add("(+$extra قطعة كمان)")
+        if (reminder) lines.add("هيفضل يذكّرك كل أسبوع لحد ما تتغير.")
 
         // نص مختصر للنسخة المطوية من الإشعار: القطع بس من غير عناوين الأقسام
         val flat = lines.filter { it.startsWith("• ") }.take(3).map { it.removePrefix("• ") }

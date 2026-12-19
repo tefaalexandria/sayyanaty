@@ -21,7 +21,8 @@ object Statuses {
         lastByPart: Map<String, ServiceRecord>,
         customParts: List<CustomPart>,
         odometer: Int,
-        today: String
+        today: String,
+        thresholds: Thresholds = Thresholds.DEFAULT
     ): List<Pair<Part, Due.Status>> {
         val out = ArrayList<Pair<Part, Due.Status>>()
 
@@ -36,7 +37,7 @@ object Statuses {
             } else {
                 p
             }
-            out.add(part to Due.compute(plan2, odometer, today, last?.odometer, last?.date))
+            out.add(part to Due.compute(plan2, odometer, today, last?.odometer, last?.date, thresholds))
         }
 
         for (cp in customParts) {
@@ -58,7 +59,7 @@ object Statuses {
             } else {
                 plan
             }
-            out.add(part to Due.compute(plan2, odometer, today, last?.odometer, last?.date))
+            out.add(part to Due.compute(plan2, odometer, today, last?.odometer, last?.date, thresholds))
         }
 
         return out

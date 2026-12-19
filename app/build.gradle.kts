@@ -15,8 +15,8 @@ android {
         applicationId = "com.sayyanaty.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 161
-        versionName = "1.6.1"
+        versionCode = 162
+        versionName = "1.6.2"
         resourceConfigurations += listOf("ar", "en")
     }
 

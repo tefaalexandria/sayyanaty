@@ -74,6 +74,20 @@ class DueDigestTest {
     }
 
     @Test
+    fun reminderSaysItIsAReminderAndWhenItComesBack() {
+        val items = listOf(DueDigest.Entry("نيسان صني", "زيت المحرك", st(Due.NEAR, 94, 300, 10)))
+        val first = DueDigest.build(items)!!
+        assertEquals("قطع قرّبت تتغير", first.title)
+        assertFalse(first.lines.any { it.contains("تذكير") })
+
+        val again = DueDigest.build(items, reminder = true)!!
+        assertEquals("تذكير: قطع قرّبت تتغير", again.title)
+        assertTrue(again.lines.any { it.contains("كل أسبوع") })
+        // الجسم المختصر مابيتلوثش بسطر التذكير
+        assertFalse(again.body.contains("كل أسبوع"))
+    }
+
+    @Test
     fun nothingDueMeansNoNotification() {
         assertNull(DueDigest.build(listOf(DueDigest.Entry("نيسان صني", "زيت", st(Due.FAR, 20, 40000, null)))))
         assertNull(DueDigest.build(emptyList()))
